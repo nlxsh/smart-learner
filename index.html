@@ -253,6 +253,9 @@ const KEY='smart_learner_v1';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{sheets:[],active:null}}catch(e){return{sheets:[],active:null}}};
 let db=load(), tab='vocab', test=false, q='', reading=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const PK='smart_learner_prefs';
+const prefs=(()=>{try{return JSON.parse(localStorage.getItem(PK))||{}}catch(e){return{}}})();
+const savePrefs=()=>{try{localStorage.setItem(PK,JSON.stringify(prefs))}catch(e){}};
 const active=()=>db.sheets.find(s=>s.id===db.active)||null;
 const hash=str=>{let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return 'h'+(h>>>0).toString(36)};
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)};
@@ -362,7 +365,7 @@ function loadVoices(){
   voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
   const cur=$('#voice').value;
   $('#ddm').innerHTML=voices.map((v,i)=>`<button type="button" class="opt" role="option" data-i="${i}" aria-selected="false">${esc(v.name)} (${esc(v.lang)})</button>`).join('');
-  let i=cur!==''&&voices[+cur]?+cur:voices.findIndex(v=>/en[-_]US/i.test(v.lang));
+  let i=voices.findIndex(v=>v.name===prefs.voice);if(i<0&&cur!==''&&voices[+cur])i=+cur;if(i<0)i=voices.findIndex(v=>/en[-_]US/i.test(v.lang));
   setVoice(i>=0?i:(voices.length?0:''));
 }
 function say(text,end){
@@ -444,12 +447,13 @@ function askName(def,label){return new Promise(res=>{
 const ddb=$('#ddb'),ddm=$('#ddm');
 const ddOpen=o=>{ddm.hidden=!o;ddb.setAttribute('aria-expanded',o)};
 ddb.onclick=()=>ddOpen(ddm.hidden);
-ddm.onclick=e=>{const o=e.target.closest('.opt');if(!o)return;setVoice(+o.dataset.i);ddOpen(false);ddb.focus()};
+ddm.onclick=e=>{const o=e.target.closest('.opt');if(!o)return;setVoice(+o.dataset.i);prefs.voice=voices[+o.dataset.i].name;savePrefs();ddOpen(false);ddb.focus()};
 document.addEventListener('click',e=>{if(!e.target.closest('#dd'))ddOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ddOpen(false)});
 $('#testSw').onclick=function(){test=!test;this.setAttribute('aria-checked',test);renderStudy()};
 $('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();renderStudy()};
-$('#rate').oninput=e=>$('#rateV').textContent=(+e.target.value).toFixed(1)+'x';
+$('#rate').oninput=e=>{$('#rateV').textContent=(+e.target.value).toFixed(1)+'x';prefs.rate=e.target.value;savePrefs()};
+if(prefs.rate){$('#rate').value=prefs.rate;$('#rateV').textContent=(+prefs.rate).toFixed(1)+'x'}
 $('#readAll').onclick=readAll;
 $('#pick').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.onerror=()=>toast('Could not read the file');r.readAsText(f);e.target.value=''};
