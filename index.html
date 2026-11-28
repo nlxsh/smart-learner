@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Learner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Bengali',sans-serif;
+  --bg:#0B0B0C; --surface:#1A1A1C; --text:#F5F4F0;
+  --accent:#F3F2EE; --accent-dark:#8B8B88; --on-accent:#0B0B0C; --knob:#FFFFFF;
+  --mix:55%;
+  --muted:color-mix(in srgb,var(--text) var(--mix),var(--bg));
+  --hair:0.0625rem solid color-mix(in srgb,var(--text) 9%,transparent);
+  --shadow:0 1.5rem 3rem -1rem rgba(0,0,0,.35),0 0.25rem 1rem rgba(0,0,0,.12);
+  --r-card:1.875rem; --r-pill:9999rem; --pad:1.25rem; --gap:1rem;
+  --dur:200ms; --dur-press:150ms; --dur-dock:350ms; --stagger:60ms;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --fs-body:clamp(.9375rem,calc(.875rem + .4vw),1.0625rem);
+  --fs-small:clamp(.78rem,calc(.72rem + .25vw),.875rem);
+  --fs-h1:clamp(1.75rem,calc(1.2rem + 2vw),2.5rem);
+  --fs-h2:clamp(1.15rem,calc(1rem + .8vw),1.5rem);
+  --maxw:46rem;
+}
+:root[data-theme="light"]{
+  --bg:#F5F4F0; --surface:#FFFFFF; --text:#0B0B0C;
+  --accent:#1A1A1C; --accent-dark:#4A4A48; --on-accent:#F5F4F0; --mix:68%;
+  --shadow:0 1.5rem 3rem -1rem rgba(20,20,20,.14),0 0.25rem 1rem rgba(20,20,20,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{max-width:100vw;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);font-size:var(--fs-body);line-height:1.55;background:var(--bg);color:var(--text);min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+img,video{max-width:100%;height:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:.1875rem solid var(--accent);outline-offset:.1875rem}
+.sr{position:absolute;width:.0625rem;height:.0625rem;overflow:hidden;clip:rect(0 0 0 0)}
+svg.i{width:1.375rem;height:1.375rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg.i.f{fill:currentColor;stroke:none}
+
+.app{width:100%;max-width:var(--maxw);margin:0 auto;padding:var(--pad) var(--pad) calc(7.5rem + env(safe-area-inset-bottom))}
+.screen{display:none;flex-direction:column;gap:var(--gap)}
+.screen.active{display:flex}
+.screen.active>*{animation:rise var(--dur) var(--ease) both;animation-delay:calc(var(--i,0)*var(--stagger))}
+@keyframes rise{from{opacity:0;transform:translateY(.75rem)}to{opacity:1;transform:none}}
+
+h1{font-size:var(--fs-h1);font-weight:800;line-height:1.15;letter-spacing:-.02em}
+h2{font-size:var(--fs-h2);font-weight:700;line-height:1.25}
+.cap{font-size:var(--fs-small);color:var(--muted)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--gap);padding:.5rem 0}
+.head>div{display:flex;flex-direction:column;gap:.5rem;min-width:0}
+
+.card{background:var(--surface);border:var(--hair);border-radius:var(--r-card);box-shadow:var(--shadow);padding:1.5rem}
+.hero{background:var(--accent);color:var(--on-accent);border-radius:var(--r-card);box-shadow:var(--shadow);padding:1.75rem;display:flex;flex-direction:column;gap:1rem;align-items:flex-start}
+.hero p{opacity:.72}
+.badge{width:3rem;height:3rem;border-radius:50%;background:var(--on-accent);color:var(--accent);display:grid;place-items:center}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;padding:.5rem 1.5rem;border-radius:var(--r-pill);font-weight:700;
+  background:var(--surface);border:var(--hair);transition:transform var(--dur-press) var(--ease),background var(--dur) var(--ease)}
+.btn svg{color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.btn.primary svg{color:var(--on-accent)}
+.btn.primary:active{background:var(--accent-dark)}
+.hero .btn.primary{background:var(--on-accent);color:var(--accent)}
+.hero .btn.primary svg{color:var(--accent)}
+.btn:active,.ibtn:active,.row:active,.dk:active,.tab:active{transform:scale(.94)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.ibtn{width:2.75rem;height:2.75rem;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--text) 8%,var(--surface));color:var(--accent);flex:none;transition:transform var(--dur-press) var(--ease)}
+.ibtn.sm{width:2.25rem;height:2.25rem}
+.ibtn.danger{color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem}
+
+.row{display:flex;align-items:center;gap:1rem;width:100%;text-align:left;background:var(--surface);border:var(--hair);border-radius:var(--r-card);box-shadow:var(--shadow);padding:1rem 1.25rem;transition:transform var(--dur-press) var(--ease)}
+.row .ic{width:3rem;height:3rem;border-radius:50%;background:color-mix(in srgb,var(--text) 8%,var(--surface));color:var(--accent);display:grid;place-items:center;flex:none}
+.row .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.row .tx b{font-weight:700}
+.row .ch{color:var(--muted)}
+.rows{display:flex;flex-direction:column;gap:.75rem}
+
+.input{width:100%;min-height:3rem;padding:.5rem 1.25rem;border-radius:var(--r-pill);background:var(--surface);border:var(--hair);transition:box-shadow var(--dur) var(--ease)}
+.input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+.input:focus{outline:none;box-shadow:0 0 0 .1875rem var(--accent)}
+.search{display:flex;align-items:center;gap:.75rem;padding-left:1.25rem;background:var(--surface);border:var(--hair);border-radius:var(--r-pill);color:var(--muted);transition:box-shadow var(--dur) var(--ease)}
+.search:focus-within{box-shadow:0 0 0 .1875rem var(--accent)}
+.search .input{border:0;background:none;padding-left:0;box-shadow:none!important}
+textarea.input{border-radius:var(--r-card);padding:1rem 1.25rem;min-height:9rem;resize:vertical;line-height:1.5}
+select.input{appearance:none;cursor:pointer}
+.field{display:flex;flex-direction:column;gap:.5rem;flex:1;min-width:min(100%,12rem)}
+.field label{font-size:var(--fs-small);color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:3rem}
+.ctrls{display:flex;flex-wrap:wrap;gap:var(--gap)}
+
+.sw{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;text-align:left}
+.track{width:3.25rem;height:2rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--text) 18%,var(--surface));padding:.25rem;display:flex;flex:none;transition:background var(--dur) var(--ease)}
+.knob{width:1.5rem;height:1.5rem;border-radius:50%;background:var(--knob);box-shadow:0 .125rem .375rem rgba(0,0,0,.35);transition:transform var(--dur) var(--ease)}
+.sw[aria-checked=true] .track{background:var(--accent)}
+.sw[aria-checked=true] .knob{transform:translateX(1.25rem)}
+
+.tabs{display:flex;gap:.25rem;padding:.25rem;background:var(--surface);border:var(--hair);border-radius:var(--r-pill)}
+.tab{flex:1;min-height:2.75rem;border-radius:var(--r-pill);font-weight:700;color:var(--muted);transition:background var(--dur) var(--ease),color var(--dur) var(--ease),transform var(--dur-press) var(--ease)}
+.tab[aria-selected=true]{background:var(--accent);color:var(--on-accent)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:var(--gap)}
+.item{background:var(--surface);border:var(--hair);border-radius:var(--r-card);box-shadow:var(--shadow);padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:.75rem}
+.item .top{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.word{font-weight:800;font-size:var(--fs-h2);letter-spacing:-.01em}
+.pos{font-size:var(--fs-small);color:var(--muted)}
+.bn{font-size:1.0625rem;line-height:1.7}
+.en{line-height:1.8}
+.w{display:inline;padding:.0625rem .125rem;border-radius:.5rem;transition:background var(--dur) var(--ease)}
+.w:hover,.w:active{background:color-mix(in srgb,var(--text) 14%,transparent)}
+.reveal{align-self:flex-start;min-height:2.5rem;padding:.25rem 1.25rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--text) 8%,var(--surface));color:var(--accent);font-weight:700;font-size:var(--fs-small);transition:transform var(--dur-press) var(--ease)}
+.reveal:active{transform:scale(.94)}
+.hard{font-size:var(--fs-small);color:var(--muted)}
+.empty{text-align:center;display:flex;flex-direction:column;align-items:center;gap:1rem;padding:2rem 1.5rem}
+.empty p{color:var(--muted);max-width:28rem}
+pre{white-space:pre-wrap;word-break:break-word;font-family:var(--font);font-size:var(--fs-small);line-height:1.65;color:var(--text);background:color-mix(in srgb,var(--text) 5%,var(--surface));border-radius:1.25rem;padding:1.25rem;max-height:50vh;overflow:auto}
+
+.dock{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:.25rem;padding:.375rem;background:var(--surface);border:var(--hair);border-radius:var(--r-pill);box-shadow:var(--shadow),0 0 0 .0625rem color-mix(in srgb,var(--bg) 60%,transparent);z-index:10;max-width:calc(100vw - 1.5rem)}
+.dk{display:flex;align-items:center;justify-content:center;gap:0;min-width:3rem;height:3rem;padding:0 .8125rem;border-radius:var(--r-pill);color:var(--muted);
+  transition:padding var(--dur-dock) var(--ease),background var(--dur-dock) var(--ease),color var(--dur-dock) var(--ease),gap var(--dur-dock) var(--ease),transform var(--dur-press) var(--ease)}
+.dk span{max-width:0;overflow:hidden;white-space:nowrap;font-weight:700;font-size:var(--fs-small);transition:max-width var(--dur-dock) var(--ease)}
+.dk[aria-current=page]{background:var(--accent);color:var(--on-accent);padding:0 1.25rem 0 1rem;gap:.5rem}
+.dk[aria-current=page] span{max-width:6rem}
+
+.toast{position:fixed;left:50%;bottom:calc(5.5rem + env(safe-area-inset-bottom));transform:translate(-50%,.75rem);opacity:0;pointer-events:none;background:var(--accent);color:var(--on-accent);padding:.75rem 1.25rem;border-radius:var(--r-pill);font-weight:700;font-size:var(--fs-small);max-width:calc(100vw - 2.5rem);text-align:center;transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease);z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.sheetrow{display:flex;align-items:center;gap:.75rem;padding:.75rem 0}
+.sheetrow+.sheetrow{border-top:var(--hair)}
+.sheetrow .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.sheetrow .tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheetrow .act{display:flex;gap:.5rem}
+.pill{display:inline-block;font-size:var(--fs-small);padding:.125rem .75rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--muted)}
+.lift{position:relative;z-index:5}
+.dd{position:relative}
+.ddb{display:flex;align-items:center;justify-content:space-between;gap:.75rem;text-align:left;cursor:pointer;transition:transform var(--dur-press) var(--ease)}
+.ddb:active{transform:scale(.97)}
+.ddb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddb svg{color:var(--accent);transform:rotate(90deg);transition:transform var(--dur) var(--ease)}
+.ddb[aria-expanded=true] svg{transform:rotate(-90deg)}
+.ddm{position:absolute;left:0;right:0;top:calc(100% + .5rem);max-height:16rem;overflow:auto;background:var(--surface);border:var(--hair);border-radius:1.5rem;box-shadow:var(--shadow);padding:.5rem;display:flex;flex-direction:column;gap:.25rem;z-index:15;animation:rise var(--dur) var(--ease)}
+.ddm[hidden]{display:none}
+.opt{display:flex;align-items:center;min-height:3rem;padding:.5rem 1.25rem;border-radius:1.5rem;text-align:left;font-weight:500;transition:background var(--dur) var(--ease),transform var(--dur-press) var(--ease)}
+.opt:hover{background:color-mix(in srgb,var(--text) 8%,transparent)}
+.opt:active{transform:scale(.97)}
+.opt[aria-selected=true]{background:var(--accent);color:var(--on-accent);font-weight:700}
+.ovl{position:fixed;inset:0;display:grid;place-items:center;padding:1.25rem;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(.5rem);backdrop-filter:blur(.5rem);z-index:30}
+.ovl[hidden]{display:none}
+.dlg{width:100%;max-width:26rem;display:flex;flex-direction:column;gap:1rem;animation:rise var(--dur) var(--ease)}
+.dlg .actions .btn{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+@media print{.dock,.toast{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h13a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3zM4 17a3 3 0 0 1 3-3h13"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4m0 0L8 8m4-4l4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+</defs></svg>
+
+<main class="app">
+  <section class="screen active" id="home" aria-label="Home"></section>
+
+  <section class="screen" id="study" aria-label="Study">
+    <div class="head"><div><p class="cap">Studying</p><h1 id="stTitle">No sheet</h1></div></div>
+    <label class="search"><svg class="i"><use href="#i-search"/></svg><span class="sr">Search</span><input class="input" id="q" type="search" placeholder="Search words, sentences, meanings" autocomplete="off"></label>
+    <div class="card lift" style="display:flex;flex-direction:column;gap:1rem">
+      <div class="ctrls">
+        <div class="field"><label id="voiceLbl">Voice accent</label><div class="dd" id="dd"><input type="hidden" id="voice" value=""><button type="button" class="input ddb" id="ddb" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="voiceLbl ddv"><span id="ddv">Default voice</span><svg class="i"><use href="#i-chev"/></svg></button><div class="ddm" id="ddm" role="listbox" aria-labelledby="voiceLbl" hidden></div></div></div>
+        <div class="field"><label for="rate">Speed <span id="rateV">0.9x</span></label><input type="range" id="rate" min="0.5" max="1.5" step="0.1" value="0.9"></div>
+      </div>
+      <button class="sw" role="switch" aria-checked="false" id="testSw"><span><b>Self-test</b><br><span class="cap">Hide Bengali meanings until you tap to reveal</span></span><span class="track"><span class="knob"></span></span></button>
+      <div class="actions">
+        <button class="btn primary" id="readAll"><svg class="i f"><use href="#i-play"/></svg><span>Read all sentences</span></button>
+        <button class="btn" data-act="download"><svg class="i"><use href="#i-down"/></svg>Download</button>
+        <button class="btn" data-act="print"><svg class="i"><use href="#i-print"/></svg>Print</button>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" id="t-vocab" aria-selected="true" aria-controls="list" data-tab="vocab">Vocabulary</button>
+      <button class="tab" role="tab" id="t-sent" aria-selected="false" aria-controls="list" data-tab="sent">Sentences</button>
+      <button class="tab" role="tab" id="t-sum" aria-selected="false" aria-controls="list" data-tab="sum">Summary</button>
+    </div>
+    <div id="list" role="tabpanel" aria-live="polite"></div>
+  </section>
+
+  <section class="screen" id="import" aria-label="Import">
+    <div class="head"><div><p class="cap">Lecture sheets</p><h1>Import JSON</h1></div></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:1rem">
+      <input type="file" id="file" accept=".json,application/json" class="sr" tabindex="-1">
+      <button class="btn" id="pick"><svg class="i"><use href="#i-up"/></svg>Upload .json file</button>
+      <label class="field"><span class="cap">Or paste JSON text</span><textarea class="input" id="paste" placeholder='{"title": "...", "vocabulary": [], "sentences": [], "summary": {}}' spellcheck="false"></textarea></label>
+      <div class="actions"><button class="btn primary" id="doImport">Import pasted JSON</button><button class="btn" data-act="exportjson"><svg class="i"><use href="#i-down"/></svg>Export active JSON</button></div>
+      <p class="cap" id="msg" role="status"></p>
+    </div>
+    <div class="card"><h2 style="margin-bottom:.5rem">Saved sheets</h2><div id="sheets"></div></div>
+  </section>
+
+  <section class="screen" id="prompt" aria-label="AI prompt">
+    <div class="head"><div><p class="cap">For ChatGPT, Gemini or any AI</p><h1>AI prompt</h1></div></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:1rem">
+      <p class="cap">Attach a photo or paste a passage with this prompt. Then import the JSON it returns.</p>
+      <pre id="ptxt"></pre>
+      <button class="btn primary" data-act="copyprompt"><svg class="i"><use href="#i-copy"/></svg>Copy prompt</button>
+    </div>
+  </section>
+</main>
+
+<nav class="dock" aria-label="Main">
+  <button class="dk" data-go="home" aria-label="Home"><svg class="i"><use href="#i-home"/></svg><span>Home</span></button>
+  <button class="dk" data-go="study" aria-label="Study"><svg class="i"><use href="#i-book"/></svg><span>Study</span></button>
+  <button class="dk" data-go="import" aria-label="Import"><svg class="i"><use href="#i-up"/></svg><span>Import</span></button>
+  <button class="dk" data-go="prompt" aria-label="AI prompt"><svg class="i"><use href="#i-chat"/></svg><span>Prompt</span></button>
+</nav>
+<div class="ovl" id="ovl" hidden><div class="card dlg" role="dialog" aria-modal="true" aria-labelledby="dTitle"><h2 id="dTitle">Save as</h2><p class="cap">Choose a file name for this lecture sheet.</p><input class="input" id="dName" type="text" aria-label="File name" autocomplete="off"><div class="actions"><button class="btn" id="dCancel" type="button">Cancel</button><button class="btn primary" id="dOk" type="button">Save</button></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PROMPT=`Read the attached image or pasted English passage and turn it into a lecture sheet.
+
+Rules:
+1. Skip headings, instructions, page numbers, references and questions.
+2. Start from the first sentence of the actual passage and stop at the last sentence. Do not skip any sentence.
+3. In "vocabulary", list the hard words with their part of speech and a context-based Bengali meaning.
+4. In "sentences", write every sentence in order with its hard words and a context-based Bengali meaning.
+5. Write a summary in English and in Bengali.
+6. Return only valid raw JSON. No markdown, no code fences, no extra text.
+
+Use exactly this schema:
+{"title": "...", "vocabulary": [{"word": "...", "pos": "...", "meaning": "..."}], "sentences": [{"id": 1, "english": "...", "hard_words": "...", "bengali": "..."}], "summary": {"english": "...", "bengali": "..."}}`;
+
+/* ---------- state ---------- */
+const KEY='smart_learner_v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{sheets:[],active:null}}catch(e){return{sheets:[],active:null}}};
+let db=load(), tab='vocab', test=false, q='', reading=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const active=()=>db.sheets.find(s=>s.id===db.active)||null;
+const hash=str=>{let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return 'h'+(h>>>0).toString(36)};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)};
+
+/* ---------- theme ---------- */
+(function(){let t=null;try{t=localStorage.getItem('sl_theme')}catch(e){}
+  if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  document.documentElement.dataset.theme=t})();
+
+/* ---------- validation ---------- */
+function parse(raw){
+  let t=String(raw).trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim(), d;
+  try{d=JSON.parse(t)}catch(e){return{error:'This is not valid JSON. Check for missing quotes or commas.'}}
+  const isS=v=>typeof v==='string';
+  if(!d||!isS(d.title)||!d.title.trim())return{error:'Missing "title".'};
+  if(!Array.isArray(d.vocabulary))return{error:'Missing "vocabulary" list.'};
+  if(!Array.isArray(d.sentences))return{error:'Missing "sentences" list.'};
+  if(!d.summary||!isS(d.summary.english)||!isS(d.summary.bengali))return{error:'"summary" needs "english" and "bengali".'};
+  for(const [i,v] of d.vocabulary.entries()) if(!v||!isS(v.word)||!isS(v.pos)||!isS(v.meaning))return{error:`Vocabulary item ${i+1} needs word, pos and meaning.`};
+  for(const [i,s] of d.sentences.entries()) if(!s||!isS(s.english)||!isS(s.bengali))return{error:`Sentence ${i+1} needs english and bengali.`};
+  return{data:{title:d.title.trim(),
+    vocabulary:d.vocabulary.map(v=>({word:v.word,pos:v.pos,meaning:v.meaning})),
+    sentences:d.sentences.map((s,i)=>({id:s.id??i+1,english:s.english,hard_words:Array.isArray(s.hard_words)?s.hard_words.join(', '):String(s.hard_words??''),bengali:s.bengali})),
+    summary:{english:d.summary.english,bengali:d.summary.bengali}}};
+}
+function importText(raw){
+  const r=parse(raw), m=$('#msg');
+  if(r.error){m.textContent=r.error;toast('Import failed');return false}
+  const h=hash(JSON.stringify(r.data)), same=db.sheets.find(s=>s.hash===h);
+  let note;
+  if(same){db.active=same.id;note='This sheet is already saved. Opened it.'}
+  else{
+    const sameTitle=db.sheets.find(s=>s.data.title.toLowerCase()===r.data.title.toLowerCase());
+    if(sameTitle){sameTitle.data=r.data;sameTitle.hash=h;sameTitle.savedAt=Date.now();db.active=sameTitle.id;note='Updated the existing sheet.'}
+    else{const id='s'+Date.now().toString(36);db.sheets.unshift({id,hash:h,savedAt:Date.now(),data:r.data});db.active=id;note='Sheet saved.'}
+  }
+  save();m.textContent=note;toast(note);$('#paste').value='';renderSheets();go('study');return true;
+}
+
+/* ---------- navigation ---------- */
+function go(n){
+  stopSpeech();
+  $$('.screen').forEach(s=>s.classList.toggle('active',s.id===n));
+  $$('.dk').forEach(b=>{if(b.dataset.go===n)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(n==='home')renderHome();if(n==='study')renderStudy();if(n==='import')renderSheets();
+  [...$('#'+n).children].forEach((c,i)=>c.style.setProperty('--i',i));
+  scrollTo({top:0});
+}
+
+/* ---------- renders ---------- */
+function row(act,icon,title,sub){return `<button class="row" data-act="${act}"><span class="ic"><svg class="i"><use href="#${icon}"/></svg></span><span class="tx"><b>${title}</b><span class="cap">${sub}</span></span><svg class="i ch"><use href="#i-chev"/></svg></button>`}
+function renderHome(){
+  const s=active(), n=db.sheets.length, light=document.documentElement.dataset.theme==='light';
+  $('#home').innerHTML=`
+  <div class="head"><div><p class="cap">Smart Learner</p><h1>Learn English passages with confidence</h1></div></div>
+  <div class="hero"><span class="badge"><svg class="i"><use href="#i-book"/></svg></span>
+    <div><h2>${s?esc(s.data.title):'No lecture sheet yet'}</h2>
+    <p>${s?`${s.data.vocabulary.length} words, ${s.data.sentences.length} sentences ready to study`:'Import a JSON sheet to start studying.'}</p></div>
+    <button class="btn primary" data-go="${s?'study':'import'}">${s?'Start studying':'Import JSON'}</button></div>
+  <div class="rows">
+    ${row('goimport','i-up','Import JSON',n?`${n} saved ${n===1?'sheet':'sheets'}`:'No saved sheets')}
+    ${row('goprompt','i-chat','AI prompt','Copy the prompt for any AI')}
+    ${row('download','i-down','Download sheet','Save the active sheet as a clean page')}
+  </div>
+  <button class="card sw" role="switch" aria-checked="${light}" id="themeSw"><span><b>Light theme</b><br><span class="cap">Switch between dark and light</span></span><span class="track"><span class="knob"></span></span></button>`;
+}
+function matches(o){return !q||JSON.stringify(o).toLowerCase().includes(q)}
+const bn=t=>test?`<button class="reveal" data-act="reveal">Show meaning</button><p class="bn" hidden>${esc(t)}</p>`:`<p class="bn">${esc(t)}</p>`;
+const spk=(t,l='Pronounce')=>`<button class="ibtn sm" data-act="say" data-t="${esc(t)}" aria-label="${l}"><svg class="i"><use href="#i-vol"/></svg></button>`;
+function renderStudy(){
+  const s=active();$('#stTitle').textContent=s?s.data.title:'No sheet';
+  const L=$('#list');
+  if(!s){L.innerHTML=`<div class="card empty"><h2>Nothing to study yet</h2><p>Import a lecture sheet in JSON format to see vocabulary, sentences and a summary here.</p><button class="btn primary" data-go="import">Import JSON</button></div>`;return}
+  const d=s.data;let h='';
+  if(tab==='vocab'){
+    const a=d.vocabulary.filter(matches);
+    h=a.length?`<div class="grid">${a.map(v=>`<article class="item"><div class="top"><div><div class="word">${esc(v.word)}</div><span class="pos">${esc(v.pos)}</span></div>${spk(v.word,'Pronounce '+v.word)}</div>${bn(v.meaning)}</article>`).join('')}</div>`:none();
+  }else if(tab==='sent'){
+    const a=d.sentences.filter(matches);
+    h=a.length?`<div class="grid">${a.map(x=>{
+      const toks=x.english.split(/(\s+)/).map(t=>{const c=t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');return !c?esc(t):`<button class="w" data-act="say" data-t="${esc(c)}">${esc(t)}</button>`}).join('');
+      return `<article class="item" data-sid="${esc(x.id)}"><div class="top"><span class="pill">${esc(x.id)}</span>${spk(x.english,'Read sentence')}</div><p class="en">${toks}</p>${x.hard_words?`<p class="hard">Hard words: ${esc(x.hard_words)}</p>`:''}${bn(x.bengali)}</article>`}).join('')}</div>`:none();
+  }else{
+    const ok=matches(d.summary);
+    h=ok?`<div class="grid"><article class="item"><div class="top"><h2>English</h2>${spk(d.summary.english,'Read summary')}</div><p class="en">${esc(d.summary.english)}</p></article><article class="item"><h2>Bengali</h2>${bn(d.summary.bengali)}</article></div>`:none();
+  }
+  L.innerHTML=h;
+}
+const none=()=>`<div class="card empty"><p>No matches found. Try a different search.</p></div>`;
+function renderSheets(){
+  const el=$('#sheets');
+  el.innerHTML=db.sheets.length?db.sheets.map(s=>`<div class="sheetrow" data-id="${s.id}"><div class="tx"><b>${esc(s.data.title)}${s.id===db.active?' (active)':''}</b><span class="cap">${s.data.vocabulary.length} words, ${s.data.sentences.length} sentences</span></div><div class="act">
+    <button class="ibtn sm" data-act="open" aria-label="Open sheet"><svg class="i"><use href="#i-open"/></svg></button>
+    <button class="ibtn sm" data-act="download" data-id="${s.id}" aria-label="Download sheet"><svg class="i"><use href="#i-down"/></svg></button>
+    <button class="ibtn sm danger" data-act="remove" aria-label="Remove sheet"><svg class="i"><use href="#i-trash"/></svg></button></div></div>`).join(''):`<p class="cap">No saved sheets. Import one above.</p>`;
+}
+
+/* ---------- speech ---------- */
+let voices=[];
+function setVoice(i){
+  $('#voice').value=i;const v=voices[i];
+  $('#ddv').textContent=v?`${v.name} (${v.lang})`:'Default voice';
+  $$('#ddm .opt').forEach(o=>o.setAttribute('aria-selected',o.dataset.i===String(i)));
+}
+function loadVoices(){
+  if(!('speechSynthesis' in window))return;
+  voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  const cur=$('#voice').value;
+  $('#ddm').innerHTML=voices.map((v,i)=>`<button type="button" class="opt" role="option" data-i="${i}" aria-selected="false">${esc(v.name)} (${esc(v.lang)})</button>`).join('');
+  let i=cur!==''&&voices[+cur]?+cur:voices.findIndex(v=>/en[-_]US/i.test(v.lang));
+  setVoice(i>=0?i:(voices.length?0:''));
+}
+function say(text,end){
+  if(!('speechSynthesis' in window)){toast('Speech is not supported in this browser');end&&end();return}
+  const u=new SpeechSynthesisUtterance(text);
+  const v=voices[+$('#voice').value];if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+  u.rate=+$('#rate').value;
+  if(end){u.onend=end;u.onerror=end}
+  speechSynthesis.speak(u);
+}
+function stopSpeech(){reading=false;if('speechSynthesis' in window)speechSynthesis.cancel();setReadBtn()}
+function setReadBtn(){const b=$('#readAll');b.innerHTML=reading?'<svg class="i f"><use href="#i-stop"/></svg><span>Stop reading</span>':'<svg class="i f"><use href="#i-play"/></svg><span>Read all sentences</span>';$$('.item.reading').forEach(e=>e.classList.remove('reading'))}
+function readAll(){
+  const s=active();if(!s||!s.data.sentences.length){toast('No sentences to read');return}
+  if(reading){stopSpeech();return}
+  tab='sent';q='';$('#q').value='';syncTabs();renderStudy();
+  reading=true;setReadBtn();speechSynthesis.cancel();
+  const a=s.data.sentences;let i=0;
+  (function next(){if(!reading||i>=a.length){reading=false;setReadBtn();return}
+    const el=$(`[data-sid="${CSS.escape(String(a[i].id))}"]`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
+    say(a[i++].english,()=>setTimeout(next,250))})();
+}
+function syncTabs(){$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===tab))}
+
+/* ---------- sheet output ---------- */
+const slug=t=>t.toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g,'-').replace(/^-|-$/g,'')||'lecture-sheet';
+function sheetHTML(d){
+  const tb=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.title)}</title><style>
+body{font-family:system-ui,'Noto Sans Bengali','Nirmala UI',sans-serif;color:#111;max-width:60rem;margin:0 auto;padding:1.5rem;line-height:1.5}
+h1{font-size:1.6rem}h2{font-size:1.15rem;margin:1.75rem 0 .5rem}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{border:.0625rem solid #bbb;padding:.4rem .6rem;text-align:left;vertical-align:top}th{background:#eee}tr{break-inside:avoid}
+@media print{body{padding:0}}</style></head><body><h1>${esc(d.title)}</h1>
+<h2>Vocabulary</h2>${tb(['No.','Word','Part of speech','Meaning'],d.vocabulary.map((v,i)=>`<tr><td>${i+1}</td><td><b>${esc(v.word)}</b></td><td>${esc(v.pos)}</td><td>${esc(v.meaning)}</td></tr>`).join(''))}
+<h2>Sentence by Sentence Meaning</h2>${tb(['No.','English','Hard words','Bengali'],d.sentences.map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.english)}</td><td>${esc(s.hard_words)}</td><td>${esc(s.bengali)}</td></tr>`).join(''))}
+<h2>Summary</h2>${tb(['English','Bengali'],`<tr><td>${esc(d.summary.english)}</td><td>${esc(d.summary.bengali)}</td></tr>`)}
+</body></html>`;
+}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function printSheet(d,name){
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;visibility:hidden';
+  f.srcdoc=sheetHTML(d).replace(/<title>.*?<\/title>/,()=>'<title>'+esc(name)+'</title>');f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Printing is blocked here. Download the sheet instead.')}setTimeout(()=>f.remove(),60000)};
+  document.body.appendChild(f);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;syncTabs();renderStudy();return}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act, s=active(), id=b.closest('[data-id]')?.dataset.id||b.dataset.id;
+  switch(act){
+    case 'goimport':go('import');break;
+    case 'goprompt':go('prompt');break;
+    case 'say':speechSynthesis.cancel();say(b.dataset.t);break;
+    case 'reveal':b.nextElementSibling.hidden=false;b.remove();break;
+    case 'download':{const x=id?db.sheets.find(z=>z.id===id):s;if(!x){toast('Import a sheet first');break}const n=await askName(x.data.title,'Download');if(n)dl(fname(n)+'.html',sheetHTML(x.data),'text/html');break}
+    case 'print':{if(!s){toast('Import a sheet first');break}const n=await askName(s.data.title,'Print');if(n)printSheet(s.data,fname(n));break}
+    case 'exportjson':{if(!s){toast('Import a sheet first');break}const n=await askName(s.data.title,'Export');if(n)dl(fname(n)+'.json',JSON.stringify(s.data,null,2),'application/json');break}
+    case 'open':db.active=id;save();go('study');break;
+    case 'remove':db.sheets=db.sheets.filter(z=>z.id!==id);if(db.active===id)db.active=db.sheets[0]?.id||null;save();renderSheets();toast('Sheet removed');break;
+    case 'copyprompt':(navigator.clipboard?navigator.clipboard.writeText(PROMPT):Promise.reject()).then(()=>toast('Prompt copied'),()=>{const r=document.createRange();r.selectNodeContents($('#ptxt'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('Press copy to finish')});break;
+  }
+});
+$('#themeSw')&&0;
+document.addEventListener('click',e=>{const w=e.target.closest('#themeSw');if(!w)return;
+  const n=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=n;
+  try{localStorage.setItem('sl_theme',n)}catch(x){}w.setAttribute('aria-checked',n==='light')});
+const fname=n=>n.replace(/[\\/:*?"<>|]+/g,'').trim()||'lecture-sheet';
+function askName(def,label){return new Promise(res=>{
+  const o=$('#ovl'),i=$('#dName'),ok=$('#dOk');
+  ok.textContent=label;i.value=def;o.hidden=false;i.focus();i.select();
+  const done=v=>{o.hidden=true;ok.onclick=$('#dCancel').onclick=o.onclick=i.onkeydown=null;res(v)};
+  ok.onclick=()=>done(i.value.trim()||def);
+  $('#dCancel').onclick=()=>done(null);
+  o.onclick=e=>{if(e.target===o)done(null)};
+  i.onkeydown=e=>{if(e.key==='Enter')done(i.value.trim()||def);if(e.key==='Escape')done(null)};
+})}
+const ddb=$('#ddb'),ddm=$('#ddm');
+const ddOpen=o=>{ddm.hidden=!o;ddb.setAttribute('aria-expanded',o)};
+ddb.onclick=()=>ddOpen(ddm.hidden);
+ddm.onclick=e=>{const o=e.target.closest('.opt');if(!o)return;setVoice(+o.dataset.i);ddOpen(false);ddb.focus()};
+document.addEventListener('click',e=>{if(!e.target.closest('#dd'))ddOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')ddOpen(false)});
+$('#testSw').onclick=function(){test=!test;this.setAttribute('aria-checked',test);renderStudy()};
+$('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();renderStudy()};
+$('#rate').oninput=e=>$('#rateV').textContent=(+e.target.value).toFixed(1)+'x';
+$('#readAll').onclick=readAll;
+$('#pick').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.onerror=()=>toast('Could not read the file');r.readAsText(f);e.target.value=''};
+$('#doImport').onclick=()=>{const v=$('#paste').value;if(!v.trim()){$('#msg').textContent='Paste JSON text first.';return}importText(v)};
+$('#ptxt').textContent=PROMPT;
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+go('home');
+</script>
+</body>
+</html>
