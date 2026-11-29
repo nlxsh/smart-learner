@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Smart Learner</title>
 <meta name="theme-color" content="#0B0B0C">
-<meta name="description" content="Study English passages with pronunciation practice and Bengali meanings.">
+<meta name="description" content="Study any subject with pronunciation practice and simple Bangla meanings.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -202,7 +202,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:var(--font);font-size
   <section class="screen active" id="home" aria-label="Home"></section>
 
   <section class="screen" id="study" aria-label="Study">
-    <div class="head"><div><p class="cap">Studying</p><h1 id="stTitle">No sheet</h1></div></div>
+    <div class="head"><div><p class="cap" id="stCap">Studying</p><h1 id="stTitle">No sheet</h1></div></div>
     <label class="search"><svg class="i"><use href="#i-search"/></svg><span class="sr">Search</span><input class="input" id="q" type="search" placeholder="Search words, sentences, meanings" autocomplete="off"></label>
     <div class="card lift" style="display:flex;flex-direction:column;gap:1rem">
       <div class="ctrls">
@@ -239,9 +239,16 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:var(--font);font-size
   <section class="screen" id="prompt" aria-label="AI prompt">
     <div class="head"><div><p class="cap">For ChatGPT, Gemini or any AI</p><h1>AI prompt</h1></div></div>
     <div class="card" style="display:flex;flex-direction:column;gap:1rem">
-      <p class="cap">Attach a photo or paste a passage with this prompt. Then import the JSON it returns.</p>
-      <pre id="ptxt"></pre>
-      <button class="btn primary" data-act="copyprompt"><svg class="i"><use href="#i-copy"/></svg>Copy prompt</button>
+      <h2>English lessons</h2>
+      <p class="cap">Attach a photo or paste an English passage with this prompt. Then import the JSON it returns.</p>
+      <pre id="ptxt1"></pre>
+      <button class="btn primary" data-act="copyprompt" data-p="en"><svg class="i"><use href="#i-copy"/></svg>Copy English prompt</button>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:1rem">
+      <h2>Other subjects</h2>
+      <p class="cap">For Bangla, Science, History, ICT and more. The field named "english" holds the original text in the lesson's own language.</p>
+      <pre id="ptxt2"></pre>
+      <button class="btn primary" data-act="copyprompt" data-p="other"><svg class="i"><use href="#i-copy"/></svg>Copy other-subjects prompt</button>
     </div>
   </section>
 </main>
@@ -271,6 +278,21 @@ Rules:
 Use exactly this schema:
 {"title": "...", "vocabulary": [{"word": "...", "pos": "...", "meaning": "..."}], "sentences": [{"id": 1, "english": "...", "hard_words": "...", "bengali": "..."}], "summary": {"english": "...", "bengali": "..."}}`;
 
+const PROMPT2=`Read the attached image or pasted text from a lesson. The subject can be anything (Bangla, Science, History, Geography, ICT, Math theory, etc.). Turn it into a study sheet as JSON.
+
+Rules:
+1. Skip headings, instructions, page numbers, references and exercise questions.
+2. Start from the first line of the actual lesson and stop at the last line. Do not skip any line.
+3. Keep the lesson's own language. Do not translate the original text.
+4. "subject" is the subject name. "lang" is the language code of the lesson text: "bn" for Bangla, "en" for English.
+5. In "vocabulary", list the important or difficult words, terms, names and formulas. "word" is the term, "pos" is its kind (for example term, name, place, formula, noun), "meaning" is a simple, context-based explanation in Bangla.
+6. In "sentences", write every sentence or point in order. "english" holds the original line exactly as in the lesson, in its own language even if it is Bangla. "hard_words" lists the key terms in that line. "bengali" is a simple, context-based Bangla explanation of the line.
+7. In "summary", "english" is a short summary in the lesson's own language and "bengali" is a short summary in simple Bangla.
+8. Return only valid raw JSON. No markdown, no code fences, no extra text.
+
+Use exactly this schema:
+{"title": "...", "subject": "...", "lang": "bn", "vocabulary": [{"word": "...", "pos": "...", "meaning": "..."}], "sentences": [{"id": 1, "english": "...", "hard_words": "...", "bengali": "..."}], "summary": {"english": "...", "bengali": "..."}}`;
+
 /* ---------- state ---------- */
 const KEY='smart_learner_v1';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{sheets:[],active:null}}catch(e){return{sheets:[],active:null}}};
@@ -299,7 +321,7 @@ function parse(raw){
   if(!d.summary||!isS(d.summary.english)||!isS(d.summary.bengali))return{error:'"summary" needs "english" and "bengali".'};
   for(const [i,v] of d.vocabulary.entries()) if(!v||!isS(v.word)||!isS(v.pos)||!isS(v.meaning))return{error:`Vocabulary item ${i+1} needs word, pos and meaning.`};
   for(const [i,s] of d.sentences.entries()) if(!s||!isS(s.english)||!isS(s.bengali))return{error:`Sentence ${i+1} needs english and bengali.`};
-  return{data:{title:d.title.trim(),
+  return{data:{title:d.title.trim(),subject:isS(d.subject)?d.subject.trim():'',lang:isS(d.lang)&&d.lang.trim()?d.lang.trim().toLowerCase():'en',
     vocabulary:d.vocabulary.map(v=>({word:v.word,pos:v.pos,meaning:v.meaning})),
     sentences:d.sentences.map((s,i)=>({id:s.id??i+1,english:s.english,hard_words:Array.isArray(s.hard_words)?s.hard_words.join(', '):String(s.hard_words??''),bengali:s.bengali})),
     summary:{english:d.summary.english,bengali:d.summary.bengali}}};
@@ -333,14 +355,14 @@ function row(act,icon,title,sub){return `<button class="row" data-act="${act}"><
 function renderHome(){
   const s=active(), n=db.sheets.length, light=document.documentElement.dataset.theme==='light';
   $('#home').innerHTML=`
-  <div class="head"><div><div class="brand"><svg class="logo" role="img" aria-label="Smart Learner logo"><use href="#logo"/></svg><b>Smart Learner</b></div><h1>Learn English passages with confidence</h1></div></div>
+  <div class="head"><div><div class="brand"><svg class="logo" role="img" aria-label="Smart Learner logo"><use href="#logo"/></svg><b>Smart Learner</b></div><h1>Study any subject with confidence</h1></div></div>
   <div class="hero"><span class="badge"><svg class="i"><use href="#i-book"/></svg></span>
     <div><h2>${s?esc(s.data.title):'No lecture sheet yet'}</h2>
     <p>${s?`${s.data.vocabulary.length} words, ${s.data.sentences.length} sentences ready to study`:'Import a JSON sheet to start studying.'}</p></div>
     <button class="btn primary" data-go="${s?'study':'import'}">${s?'Start studying':'Import JSON'}</button></div>
   <div class="rows">
     ${row('goimport','i-up','Import JSON',n?`${n} saved ${n===1?'sheet':'sheets'}`:'No saved sheets')}
-    ${row('goprompt','i-chat','AI prompt','Copy the prompt for any AI')}
+    ${row('goprompt','i-chat','AI prompt','Prompts for English and other subjects')}
     ${row('download','i-down','Download sheet','Save the active sheet as a clean page')}
   </div>
   <button class="card sw" role="switch" aria-checked="${light}" id="themeSw"><span><b>Light theme</b><br><span class="cap">Switch between dark and light</span></span><span class="track"><span class="knob"></span></span></button>`;
@@ -349,10 +371,10 @@ function matches(o){return !q||JSON.stringify(o).toLowerCase().includes(q)}
 const bn=t=>test?`<button class="reveal" data-act="reveal">Show meaning</button><p class="bn" hidden>${esc(t)}</p>`:`<p class="bn">${esc(t)}</p>`;
 const spk=(t,l='Pronounce')=>`<button class="ibtn sm" data-act="say" data-t="${esc(t)}" aria-label="${l}"><svg class="i"><use href="#i-vol"/></svg></button>`;
 function renderStudy(){
-  const s=active();$('#stTitle').textContent=s?s.data.title:'No sheet';
+  const s=active();$('#stTitle').textContent=s?s.data.title:'No sheet';$('#stCap').textContent=s&&s.data.subject?'Studying '+s.data.subject:'Studying';
   const L=$('#list');
   if(!s){L.innerHTML=`<div class="card empty"><h2>Nothing to study yet</h2><p>Import a lecture sheet in JSON format to see vocabulary, sentences and a summary here.</p><button class="btn primary" data-go="import">Import JSON</button></div>`;return}
-  const d=s.data;let h='';
+  const d=s.data,en=(d.lang||'en')==='en';let h='';
   if(tab==='vocab'){
     const a=d.vocabulary.filter(matches);
     h=a.length?`<div class="grid">${a.map(v=>`<article class="item"><div class="top"><div><div class="word">${esc(v.word)}</div><span class="pos">${esc(v.pos)}</span></div>${spk(v.word,'Pronounce '+v.word)}</div>${bn(v.meaning)}</article>`).join('')}</div>`:none();
@@ -360,10 +382,10 @@ function renderStudy(){
     const a=d.sentences.filter(matches);
     h=a.length?`<div class="grid">${a.map(x=>{
       const toks=x.english.split(/(\s+)/).map(t=>{const c=t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');return !c?esc(t):`<button class="w" data-act="say" data-t="${esc(c)}">${esc(t)}</button>`}).join('');
-      return `<article class="item" data-sid="${esc(x.id)}"><div class="top"><span class="pill">${esc(x.id)}</span>${spk(x.english,'Read sentence')}</div><p class="en">${toks}</p>${x.hard_words?`<p class="hard">Hard words: ${esc(x.hard_words)}</p>`:''}${bn(x.bengali)}</article>`}).join('')}</div>`:none();
+      return `<article class="item" data-sid="${esc(x.id)}"><div class="top"><span class="pill">${esc(x.id)}</span>${spk(x.english,'Read sentence')}</div><p class="en">${toks}</p>${x.hard_words?`<p class="hard">${en?'Hard words':'Key terms'}: ${esc(x.hard_words)}</p>`:''}${bn(x.bengali)}</article>`}).join('')}</div>`:none();
   }else{
     const ok=matches(d.summary);
-    h=ok?`<div class="grid"><article class="item"><div class="top"><h2>English</h2>${spk(d.summary.english,'Read summary')}</div><p class="en">${esc(d.summary.english)}</p></article><article class="item"><h2>Bengali</h2>${bn(d.summary.bengali)}</article></div>`:none();
+    h=ok?`<div class="grid"><article class="item"><div class="top"><h2>${en?'English':'Summary'}</h2>${spk(d.summary.english,'Read summary')}</div><p class="en">${esc(d.summary.english)}</p></article><article class="item"><h2>${en?'Bengali':'Simple Bangla'}</h2>${bn(d.summary.bengali)}</article></div>`:none();
   }
   L.innerHTML=h;
 }
@@ -394,7 +416,9 @@ function loadVoices(){
 function say(text,end){
   if(!('speechSynthesis' in window)){toast('Speech is not supported in this browser');end&&end();return}
   const u=new SpeechSynthesisUtterance(text);
-  const v=voices[+$('#voice').value];if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+  const L=(active()?.data.lang||'en').toLowerCase();
+  if(L.startsWith('en')){const v=voices[+$('#voice').value];if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US'}
+  else u.lang=L==='bn'?'bn-BD':L;
   u.rate=+$('#rate').value;
   if(end){u.onend=end;u.onerror=end}
   speechSynthesis.speak(u);
@@ -416,6 +440,7 @@ function syncTabs(){$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.datas
 /* ---------- sheet output ---------- */
 const slug=t=>t.toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g,'-').replace(/^-|-$/g,'')||'lecture-sheet';
 function sheetHTML(d){
+  const en=(d.lang||'en')==='en';
   const tb=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.title)}</title><style>
 body{font-family:system-ui,'Noto Sans Bengali','Nirmala UI',sans-serif;color:#111;max-width:60rem;margin:0 auto;padding:1.5rem;line-height:1.5}
@@ -423,8 +448,8 @@ h1{font-size:1.6rem}h2{font-size:1.15rem;margin:1.75rem 0 .5rem}
 table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{border:.0625rem solid #bbb;padding:.4rem .6rem;text-align:left;vertical-align:top}th{background:#eee}tr{break-inside:avoid}
 @media print{body{padding:0}}</style></head><body><h1>${esc(d.title)}</h1>
 <h2>Vocabulary</h2>${tb(['No.','Word','Part of speech','Meaning'],d.vocabulary.map((v,i)=>`<tr><td>${i+1}</td><td><b>${esc(v.word)}</b></td><td>${esc(v.pos)}</td><td>${esc(v.meaning)}</td></tr>`).join(''))}
-<h2>Sentence by Sentence Meaning</h2>${tb(['No.','English','Hard words','Bengali'],d.sentences.map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.english)}</td><td>${esc(s.hard_words)}</td><td>${esc(s.bengali)}</td></tr>`).join(''))}
-<h2>Summary</h2>${tb(['English','Bengali'],`<tr><td>${esc(d.summary.english)}</td><td>${esc(d.summary.bengali)}</td></tr>`)}
+<h2>Sentence by Sentence Meaning</h2>${tb(['No.',en?'English':'Text',en?'Hard words':'Key terms',en?'Bengali':'Explanation'],d.sentences.map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.english)}</td><td>${esc(s.hard_words)}</td><td>${esc(s.bengali)}</td></tr>`).join(''))}
+<h2>Summary</h2>${tb([en?'English':'Summary',en?'Bengali':'Simple Bangla'],`<tr><td>${esc(d.summary.english)}</td><td>${esc(d.summary.bengali)}</td></tr>`)}
 </body></html>`;
 }
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
@@ -450,7 +475,7 @@ document.addEventListener('click',async e=>{
     case 'exportjson':{if(!s){toast('Import a sheet first');break}const n=await askName(s.data.title,'Export');if(n)dl(fname(n)+'.json',JSON.stringify(s.data,null,2),'application/json');break}
     case 'open':db.active=id;save();go('study');break;
     case 'remove':db.sheets=db.sheets.filter(z=>z.id!==id);if(db.active===id)db.active=db.sheets[0]?.id||null;save();renderSheets();toast('Sheet removed');break;
-    case 'copyprompt':(navigator.clipboard?navigator.clipboard.writeText(PROMPT):Promise.reject()).then(()=>toast('Prompt copied'),()=>{const r=document.createRange();r.selectNodeContents($('#ptxt'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('Press copy to finish')});break;
+    case 'copyprompt':{const P=b.dataset.p==='other'?PROMPT2:PROMPT,pre=b.previousElementSibling;(navigator.clipboard?navigator.clipboard.writeText(P):Promise.reject()).then(()=>toast('Prompt copied'),()=>{const r=document.createRange();r.selectNodeContents(pre);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('Press copy to finish')});break}
   }
 });
 $('#themeSw')&&0;
@@ -481,7 +506,7 @@ $('#readAll').onclick=readAll;
 $('#pick').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.onerror=()=>toast('Could not read the file');r.readAsText(f);e.target.value=''};
 $('#doImport').onclick=()=>{const v=$('#paste').value;if(!v.trim()){$('#msg').textContent='Paste JSON text first.';return}importText(v)};
-$('#ptxt').textContent=PROMPT;
+$('#ptxt1').textContent=PROMPT;$('#ptxt2').textContent=PROMPT2;
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 const applyMeta=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()};
 applyMeta();
