@@ -240,7 +240,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:var(--font);font-size
     <div class="head"><div><p class="cap">For ChatGPT, Gemini or any AI</p><h1>AI prompt</h1></div></div>
     <div class="card" style="display:flex;flex-direction:column;gap:1rem">
       <h2>English lessons</h2>
-      <p class="cap">Attach a photo or paste an English passage with this prompt. Then import the JSON it returns.</p>
+      <p class="cap">Attach a photo or paste an English passage with this prompt. Then download the .json file it gives you and import it here.</p>
       <pre id="ptxt1"></pre>
       <button class="btn primary" data-act="copyprompt" data-p="en"><svg class="i"><use href="#i-copy"/></svg>Copy English prompt</button>
     </div>
@@ -273,7 +273,8 @@ Rules:
 3. In "vocabulary", list the hard words with their part of speech and a context-based Bengali meaning.
 4. In "sentences", write every sentence in order with its hard words and a context-based Bengali meaning.
 5. Write a summary in English and in Bengali.
-6. Return only valid raw JSON. No markdown, no code fences, no extra text.
+6. Deliver the result as a downloadable UTF-8 file named after the title, with the extension .json (for example The-Legend-of-Gazi.json), and give me the download link. Do not paste the JSON in the chat. The file must contain only valid raw JSON: no markdown, no code fences, no extra text.
+7. Only if you cannot create files, return the raw JSON alone as one code block.
 
 Use exactly this schema:
 {"title": "...", "vocabulary": [{"word": "...", "pos": "...", "meaning": "..."}], "sentences": [{"id": 1, "english": "...", "hard_words": "...", "bengali": "..."}], "summary": {"english": "...", "bengali": "..."}}`;
@@ -288,7 +289,8 @@ Rules:
 5. In "vocabulary", list the important or difficult words, terms, names and formulas. "word" is the term, "pos" is its kind (for example term, name, place, formula, noun), "meaning" is a simple, context-based explanation in Bangla.
 6. In "sentences", write every sentence or point in order. "english" holds the original line exactly as in the lesson, in its own language even if it is Bangla. "hard_words" lists the key terms in that line. "bengali" is a simple, context-based Bangla explanation of the line.
 7. In "summary", "english" is a short summary in the lesson's own language and "bengali" is a short summary in simple Bangla.
-8. Return only valid raw JSON. No markdown, no code fences, no extra text.
+8. Deliver the result as a downloadable UTF-8 file named after the title, with the extension .json (for example Photosynthesis.json), and give me the download link. Do not paste the JSON in the chat. The file must contain only valid raw JSON: no markdown, no code fences, no extra text.
+9. Only if you cannot create files, return the raw JSON alone as one code block.
 
 Use exactly this schema:
 {"title": "...", "subject": "...", "lang": "bn", "vocabulary": [{"word": "...", "pos": "...", "meaning": "..."}], "sentences": [{"id": 1, "english": "...", "hard_words": "...", "bengali": "..."}], "summary": {"english": "...", "bengali": "..."}}`;
