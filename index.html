@@ -246,6 +246,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:var(--font);font-size
       <div class="actions">
         <button class="btn primary" id="readAll"><svg class="i f"><use href="#i-play"/></svg><span>Read all sentences</span></button>
         <button class="btn" data-act="download"><svg class="i"><use href="#i-down"/></svg>Download</button>
+        <button class="btn" id="hdBtn" type="button"><svg class="i"><use href="#i-vol"/></svg><span id="hdBtnT">HD voice</span></button>
         <button class="btn" data-act="print"><svg class="i"><use href="#i-print"/></svg>Print</button>
       </div>
     </div>
@@ -477,6 +478,11 @@ async function wakeOn(){
 }
 function wakeOff(){if(wl){const w=wl;wl=null;w.release().catch(()=>{})}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&hdLoading&&hd.phase!=='done'&&hd.phase!=='error')wakeOn()});
+function setHdBtn(){
+  const t=$('#hdBtnT');if(!t)return;
+  const st=hdState();
+  t.textContent=st==='done'?'HD voice ready':st==='loading'?'Downloading '+(hd.pct||0)+'%':st==='error'?'HD voice: retry':hd.cached?'Load HD voice':'Download HD voice';
+}
 function hdState(){return hd.phase==='idle'?'offer':hd.phase==='done'?'done':hd.phase==='error'?'error':'loading'}
 function hdRender(){
   hd.raf=0;
@@ -506,6 +512,7 @@ function hdRender(){
   $('#hdFiles').innerHTML=Object.keys(hd.files).filter(k=>hd.files[k].total>0).map(k=>{const f=hd.files[k],fp=Math.min(100,Math.floor(f.loaded/f.total*100));
     return `<div class="pf"><div><span>${esc(k.split('/').pop())}</span><span>${mbs(f.loaded)} / ${mbs(f.total)} MB</span></div><div class="pbar sm"><span style="width:${fp}%"></span></div></div>`}).join('');
   $$('#hdOvl [data-for]').forEach(e=>{e.hidden=!e.dataset.for.split(' ').includes(st)});
+  setHdBtn();
 }
 function hdProgress(p){
   if(!p)return;
@@ -613,7 +620,7 @@ function loadHD(quiet){
 function hdDetectCache(){
   if(!window.caches)return;
   caches.open('transformers-cache').then(c=>c.keys()).then(ks=>{
-    if(ks.some(r=>/kokoro/i.test(r.url)&&/\.onnx/i.test(r.url))){hd.cached=true}
+    if(ks.some(r=>/kokoro/i.test(r.url)&&/\.onnx/i.test(r.url))){hd.cached=true;setHdBtn()}
   }).catch(()=>{});
 }
 function cancelAudio(){
@@ -764,6 +771,7 @@ $('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();renderStudy()};
 $('#rate').oninput=e=>{$('#rateV').textContent=(+e.target.value).toFixed(1)+'x';prefs.rate=e.target.value;savePrefs()};
 if(prefs.rate){$('#rate').value=prefs.rate;$('#rateV').textContent=(+prefs.rate).toFixed(1)+'x'}
 $('#readAll').onclick=readAll;
+$('#hdBtn').onclick=()=>hdOpen(true);
 $('#hdHide').onclick=()=>hdOpen(false);
 $('#hdClose').onclick=()=>hdOpen(false);
 $('#hdLater').onclick=()=>hdOpen(false);
@@ -771,7 +779,7 @@ $('#hdGo').onclick=()=>{loadHD(false).catch(()=>{})};
 $('#hdRetry').onclick=()=>{hdFailed=false;loadHD().catch(()=>{})};
 $('#hdOvl').onclick=e=>{if(e.target.id==='hdOvl')hdOpen(false)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#hdOvl').hidden)hdOpen(false)});
-hdDetectCache();
+hdDetectCache();setHdBtn();
 setTimeout(()=>{
   if(hdTTS||hdLoading)return;
   if(hd.cached){loadHD(true).catch(()=>{});return}
