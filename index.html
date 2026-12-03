@@ -165,40 +165,62 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:var(--font);font-size
 .ovl[hidden]{display:none}
 .dlg{width:100%;max-width:26rem;display:flex;flex-direction:column;gap:1rem;animation:rise var(--dur) var(--ease)}
 .dlg .actions .btn{flex:1}
-.pbar{height:.75rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden}
-.pbar>span{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit;transition:width .25s linear}
-.pbar.sm{height:.375rem}
-.prow{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem .75rem}
-.prow b{font-size:1.75rem;font-variant-numeric:tabular-nums}
-.pfiles{display:flex;flex-direction:column;gap:.75rem;max-height:30vh;overflow:auto}
-.pf{display:flex;flex-direction:column;gap:.375rem;font-size:.875rem}
-.pf div:first-child{display:flex;justify-content:space-between;gap:.75rem}
-.pf span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1rem}
-.hd h2{margin:0}
-.hd [hidden]{display:none!important}
-.hd-ring{position:relative;width:8.5rem;height:8.5rem}
-.hd-ring svg.r{width:100%;height:100%;transform:rotate(-90deg)}
-.hd-ring circle{fill:none;stroke-width:9}
-.hd-ring .bg{stroke:color-mix(in srgb,var(--text) 12%,transparent)}
-.hd-ring .fg{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset .3s linear}
-.hd-ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.125rem}
-.hd-ring .mid b{font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1}
-.hd-ring .mid svg{width:1.75rem;height:1.75rem;color:var(--accent)}
-@keyframes hdp{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.12);opacity:1}}
-.hd[data-s=loading] .hd-ring .mid svg{animation:hdp 1.4s ease-in-out infinite}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
-.chips span{padding:.375rem .875rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--text) 8%,var(--surface));font-size:var(--fs-small);font-weight:700}
-.wake{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--text) 8%,var(--surface));font-size:var(--fs-small)}
-.wake i{width:.5rem;height:.5rem;border-radius:50%;background:#3ddc84;flex:none}
-.wake.off i{background:#f5a623}
-.hd details{width:100%;text-align:left}
-.hd summary{cursor:pointer;color:var(--muted);font-size:var(--fs-small);text-align:center;padding:.25rem}
-.hd details .pfiles{margin-top:.75rem}
-.hd .actions{justify-content:center;width:100%}
-.hd .actions .btn{flex:1 1 auto}
-@media (prefers-reduced-motion:reduce){.hd[data-s=loading] .hd-ring .mid svg{animation:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+.dk svg.i{width:1.5rem;height:1.5rem;stroke-width:1.5}
+
+/* study layout: slim bar, underline tabs, tile grid, timeline */
+.bar{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:.5rem 0}
+.bt{display:flex;flex-direction:column;gap:.375rem;min-width:0}
+.bt h1{font-size:clamp(1.75rem,7.5vw,2.25rem);line-height:1.1;letter-spacing:-.03em;overflow-wrap:anywhere}
+.stats{color:var(--muted);font-size:var(--fs-small);font-weight:600}
+.bact{display:flex;align-items:center;gap:.5rem;flex:none}
+.rbtn{width:3.25rem;min-width:0;height:3.25rem;padding:0;border-radius:50%}
+.rbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.panel{display:flex;flex-direction:column;gap:1rem;padding:1.25rem;border-radius:1.75rem;background:var(--surface);border:var(--hair);box-shadow:var(--shadow)}
+.panel[hidden]{display:none}
+.panel .ctrls{display:grid;grid-template-columns:1fr;gap:1rem}
+.panel .field{min-width:0}
+.tabs{position:sticky;top:0;z-index:8;gap:1.5rem;padding:.25rem 0 0;background:var(--bg);border:0;border-bottom:var(--hair);border-radius:0;box-shadow:none}
+.tab{position:relative;flex:none;min-height:3rem;padding:0;border-radius:0;display:flex;align-items:center;gap:.375rem;font-size:1rem;background:none;color:var(--muted)}
+.tab[aria-selected=true]{background:none;color:var(--text)}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-.0625rem;height:.1875rem;border-radius:.125rem;background:var(--accent)}
+.tab em{font-style:normal;font-size:.6875rem;font-weight:800;padding:0 .4375rem;border-radius:var(--r-pill);background:color-mix(in srgb,currentColor 14%,transparent)}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.vt{display:flex;flex-direction:column;gap:.375rem;padding:.75rem .75rem 1rem 1rem;min-height:8rem;border-radius:1.5rem;background:var(--surface);border:var(--hair);box-shadow:var(--shadow)}
+.vt .vh{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.vt .word{font-size:1.125rem;overflow-wrap:break-word;word-break:normal;hyphens:manual}
+.vt .pos{font-size:.875rem;font-style:italic;font-weight:700;color:var(--accent)}
+.vt .bn{font-size:.9375rem;line-height:1.6;margin-top:auto}
+.tl{display:flex;flex-direction:column}
+.item.ti{display:grid;grid-template-columns:2.5rem 1fr;gap:1rem;position:relative;padding:0 0 1.75rem;background:none;border:0;box-shadow:none;border-radius:0}
+.ti::before{content:"";position:absolute;left:1.1875rem;top:2.75rem;bottom:.25rem;width:.125rem;background:color-mix(in srgb,var(--text) 12%,transparent)}
+.ti:last-child::before{display:none}
+.tn{width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:.875rem}
+.tb{display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.tb .top{align-items:flex-start}
+.tb .en{font-size:1rem;line-height:1.55;font-weight:500;border-radius:.75rem}
+.vt.reading,.sc.reading{outline:.125rem solid var(--accent)}
+.ti.reading .en{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.hards{display:flex;flex-wrap:wrap;gap:.375rem}
+.hards span{padding:.125rem .625rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--accent) 10%,transparent);font-size:var(--fs-small);font-weight:700}
+.tb .bnw{display:flex;flex-direction:column;gap:.5rem;padding-left:.875rem;border-left:.1875rem solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.pq{display:flex;flex-direction:column;gap:.375rem;padding:.125rem 0 .125rem .875rem;border-left:.1875rem solid var(--accent);margin-bottom:1rem}
+.pq .top{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem}
+.pq .top .ibtn{width:2rem;height:2rem}
+.pq .top .ibtn svg{width:1rem;height:1rem}
+.pq .bn{font-size:.9375rem;line-height:1.55}
+.pq h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.pq .en{font-size:.9375rem;line-height:1.55}
+
+.tl{gap:1rem}
+.item.sc{display:flex;flex-direction:column;gap:.875rem;padding:1.25rem;margin:0;background:var(--surface);border:var(--hair);border-radius:1.75rem;box-shadow:var(--shadow)}
+.sc::before{display:none}
+.sc .top{display:flex;align-items:center;justify-content:space-between}
+.sc .tn{width:auto;min-width:2.25rem;height:2.25rem;padding:0 .75rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--muted);font-weight:600;font-size:.9375rem}
+.sc .en{font-size:1.0625rem;line-height:1.6;font-weight:500;padding:.25rem .125rem}
+.sc .hardl{font-size:.9375rem;line-height:1.5;color:var(--muted)}
+.sc .bnw{padding:0;border:0;gap:.5rem}
+.sc .bn{font-size:1.0625rem;line-height:1.6;font-weight:600;color:var(--text)}
 @media print{.dock,.toast{display:none}}
 </style>
 </head>
@@ -215,6 +237,12 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:var(--font);font-size
     <line x1="188" y1="126" x2="188" y2="152"/><line x1="324" y1="126" x2="324" y2="152"/>
   </g>
 </g></symbol>
+<symbol id="d-home" viewBox="0 0 24 24"><path d="M4 10.8 12 4l8 6.8V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="currentColor" fill-opacity=".12"/><path d="M9.5 21v-4.6a2.5 2.5 0 0 1 5 0V21"/></symbol>
+<symbol id="d-study" viewBox="0 0 24 24"><path d="M12 6.6C10.4 5.3 8.1 4.8 4.5 5v13c3.6-.2 5.9.3 7.5 1.6 1.6-1.3 3.9-1.8 7.5-1.6V5c-3.6-.2-5.9.3-7.5 1.6z" fill="currentColor" fill-opacity=".12"/><path d="M12 6.6v13M7 9.2c.9 0 1.8.1 2.6.4M7 12.4c.9 0 1.8.1 2.6.4"/></symbol>
+<symbol id="d-import" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="currentColor" fill-opacity=".12"/><path d="M14 3v5h5M12 17.2v-6.4m0 0-2.6 2.6m2.6-2.6 2.6 2.6"/></symbol>
+<symbol id="d-ai" viewBox="0 0 24 24"><path d="M5 4.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6.6L7.6 20.5V16.5H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" fill="currentColor" fill-opacity=".12"/><path d="M12 7.2l.95 2.35L15.3 10.5l-2.35.95L12 13.8l-.95-2.35L8.7 10.5l2.35-.95z"/></symbol>
+<symbol id="d-settings" viewBox="0 0 24 24"><path d="M19.26 9.75 L21.26 10.41 L21.26 13.59 L19.26 14.25 L18.72 15.55 L19.68 17.43 L17.43 19.68 L15.55 18.72 L14.25 19.26 L13.59 21.26 L10.41 21.26 L9.75 19.26 L8.45 18.72 L6.57 19.68 L4.32 17.43 L5.28 15.55 L4.74 14.25 L2.74 13.59 L2.74 10.41 L4.74 9.75 L5.28 8.45 L4.32 6.57 L6.57 4.32 L8.45 5.28 L9.75 4.74 L10.41 2.74 L13.59 2.74 L14.25 4.74 L15.55 5.28 L17.43 4.32 L19.68 6.57 L18.72 8.45Z" fill="currentColor" fill-opacity=".12"/><circle cx="12" cy="12" r="3.1"/></symbol>
+<symbol id="d-tune" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2" fill="currentColor" fill-opacity=".15"/><circle cx="9" cy="16" r="2" fill="currentColor" fill-opacity=".15"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h13a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3zM4 17a3 3 0 0 1 3-3h13"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4m0 0L8 8m4-4l4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
@@ -235,31 +263,27 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:var(--font);font-size
   <section class="screen active" id="home" aria-label="Home"></section>
 
   <section class="screen" id="study" aria-label="Study">
-    <div class="head"><div><p class="cap" id="stCap">Studying</p><h1 id="stTitle">No sheet</h1></div></div>
-    <label class="search"><svg class="i"><use href="#i-search"/></svg><span class="sr">Search</span><input class="input" id="q" type="search" placeholder="Search words, sentences, meanings" autocomplete="off"></label>
-    <div class="card lift" style="display:flex;flex-direction:column;gap:1rem">
+    <header class="bar"><div class="bt"><h1 id="stTitle">No sheet</h1></div>
+      <div class="bact"><button class="ibtn" id="tune" type="button" aria-expanded="false" aria-controls="ctl" aria-label="Voice and options"><svg class="i"><use href="#d-tune"/></svg></button><button class="btn primary rbtn" id="readAll" aria-label="Read all sentences"><svg class="i f"><use href="#i-play"/></svg><span>Read all sentences</span></button></div></header>
+    <div class="panel" id="ctl" hidden>
       <div class="ctrls">
-        <div class="field"><label id="voiceLbl">Voice accent</label><div class="dd" id="dd"><input type="hidden" id="voice" value=""><button type="button" class="input ddb" id="ddb" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="voiceLbl ddv"><span id="ddv">Default voice</span><svg class="i"><use href="#i-chev"/></svg></button><div class="ddm" id="ddm" role="listbox" aria-labelledby="voiceLbl" hidden></div></div></div>
+        <div class="field"><label id="voiceLbl">Voice</label><div class="dd" id="dd"><input type="hidden" id="voice" value=""><button type="button" class="input ddb" id="ddb" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="voiceLbl ddv"><span id="ddv">Default voice</span><svg class="i"><use href="#i-chev"/></svg></button><div class="ddm" id="ddm" role="listbox" aria-labelledby="voiceLbl" hidden></div></div></div>
         <div class="field"><label for="rate">Speed <span id="rateV">0.9x</span></label><input type="range" id="rate" min="0.5" max="1.5" step="0.1" value="0.9"></div>
       </div>
-      <button class="sw" role="switch" aria-checked="false" id="testSw"><span><b>Self-test</b><br><span class="cap">Hide Bengali meanings until you tap to reveal</span></span><span class="track"><span class="knob"></span></span></button>
-      <div class="actions">
-        <button class="btn primary" id="readAll"><svg class="i f"><use href="#i-play"/></svg><span>Read all sentences</span></button>
-        <button class="btn" data-act="download"><svg class="i"><use href="#i-down"/></svg>Download</button>
-        <button class="btn" id="hdBtn" type="button"><svg class="i"><use href="#i-vol"/></svg><span id="hdBtnT">HD voice</span></button>
-        <button class="btn" data-act="print"><svg class="i"><use href="#i-print"/></svg>Print</button>
-      </div>
+      <button class="sw" role="switch" aria-checked="false" id="testSw"><span><b>Self-test</b></span><span class="track"><span class="knob"></span></span></button>
+      <div class="actions"><button class="btn" data-act="download"><svg class="i"><use href="#i-down"/></svg>Download</button><button class="btn" data-act="print"><svg class="i"><use href="#i-print"/></svg>Print</button></div>
     </div>
+    <label class="search"><svg class="i"><use href="#i-search"/></svg><span class="sr">Search</span><input class="input" id="q" type="search" placeholder="Search" autocomplete="off"></label>
     <div class="tabs" role="tablist" aria-label="Sections">
-      <button class="tab" role="tab" id="t-vocab" aria-selected="true" aria-controls="list" data-tab="vocab">Vocabulary</button>
-      <button class="tab" role="tab" id="t-sent" aria-selected="false" aria-controls="list" data-tab="sent">Sentences</button>
+      <button class="tab" role="tab" id="t-vocab" aria-selected="true" aria-controls="list" data-tab="vocab">Vocabulary<em id="cV">0</em></button>
+      <button class="tab" role="tab" id="t-sent" aria-selected="false" aria-controls="list" data-tab="sent">Sentences<em id="cS">0</em></button>
       <button class="tab" role="tab" id="t-sum" aria-selected="false" aria-controls="list" data-tab="sum">Summary</button>
     </div>
     <div id="list" role="tabpanel" aria-live="polite"></div>
   </section>
 
   <section class="screen" id="import" aria-label="Import">
-    <div class="head"><div><p class="cap">Lecture sheets</p><h1>Import JSON</h1></div></div>
+    <div class="head"><div><h1>Import JSON</h1></div></div>
     <div class="card" style="display:flex;flex-direction:column;gap:1rem">
       <input type="file" id="file" accept=".json,application/json" class="sr" tabindex="-1">
       <button class="btn" id="pick"><svg class="i"><use href="#i-up"/></svg>Upload .json file</button>
@@ -270,46 +294,25 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:var(--font);font-size
     <div class="card"><h2 style="margin-bottom:.5rem">Saved sheets</h2><div id="sheets"></div></div>
   </section>
 
+  <section class="screen" id="settings" aria-label="Settings"></section>
   <section class="screen" id="prompt" aria-label="AI prompt">
-    <div class="head"><div><p class="cap">For ChatGPT, Gemini or any AI</p><h1>AI prompt</h1></div></div>
+    <div class="head"><div><h1>AI prompt</h1></div></div>
     <div class="card" style="display:flex;flex-direction:column;gap:1rem">
-      <h2>English lessons</h2>
-      <p class="cap">Attach a photo or paste an English passage with this prompt. Then import the JSON it returns.</p>
-      <pre id="ptxt1"></pre>
-      <button class="btn primary" data-act="copyprompt" data-p="en"><svg class="i"><use href="#i-copy"/></svg>Copy English prompt</button>
-    </div>
-    <div class="card" style="display:flex;flex-direction:column;gap:1rem">
-      <h2>Other subjects</h2>
-      <p class="cap">For Bangla, Science, History, ICT and more. The field named "english" holds the original text in the lesson's own language.</p>
-      <pre id="ptxt2"></pre>
-      <button class="btn primary" data-act="copyprompt" data-p="other"><svg class="i"><use href="#i-copy"/></svg>Copy other-subjects prompt</button>
+      <div class="field"><label id="pLbl">Subject</label><div class="dd" id="pdd"><button type="button" class="input ddb" id="pddb" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="pLbl pddv"><span id="pddv">English</span><svg class="i"><use href="#i-chev"/></svg></button><div class="ddm" id="pddm" role="listbox" aria-labelledby="pLbl" hidden></div></div></div>
+      <p class="cap" id="pcap"></p>
+      <pre id="ptxt"></pre>
+      <button class="btn primary" data-act="copyprompt" data-p="en" id="pcopy"><svg class="i"><use href="#i-copy"/></svg><span id="pcopyT">Copy English prompt</span></button>
     </div>
   </section>
 </main>
 
 <nav class="dock" aria-label="Main">
-  <button class="dk" data-go="home" aria-label="Home"><svg class="i"><use href="#i-home"/></svg><span>Home</span></button>
-  <button class="dk" data-go="study" aria-label="Study"><svg class="i"><use href="#i-book"/></svg><span>Study</span></button>
-  <button class="dk" data-go="import" aria-label="Import"><svg class="i"><use href="#i-up"/></svg><span>Import</span></button>
-  <button class="dk" data-go="prompt" aria-label="AI prompt"><svg class="i"><use href="#i-chat"/></svg><span>Prompt</span></button>
+  <button class="dk" data-go="study" aria-label="Study"><svg class="i"><use href="#d-study"/></svg><span>Study</span></button>
+  <button class="dk" data-go="import" aria-label="Import"><svg class="i"><use href="#d-import"/></svg><span>Import</span></button>
+  <button class="dk" data-go="prompt" aria-label="AI prompt"><svg class="i"><use href="#d-ai"/></svg><span>Prompt</span></button>
+  <button class="dk" data-go="settings" aria-label="Settings"><svg class="i"><use href="#d-settings"/></svg><span>Settings</span></button>
 </nav>
 <div class="ovl" id="ovl" hidden><div class="card dlg" role="dialog" aria-modal="true" aria-labelledby="dTitle"><h2 id="dTitle">Save as</h2><p class="cap">Choose a file name for this lecture sheet.</p><input class="input" id="dName" type="text" aria-label="File name" autocomplete="off"><div class="actions"><button class="btn" id="dCancel" type="button">Cancel</button><button class="btn primary" id="dOk" type="button">Save</button></div></div></div>
-<div class="ovl" id="hdOvl" hidden><div class="card dlg hd" role="dialog" aria-modal="true" aria-labelledby="hdTitle" data-s="offer">
-<div class="hd-ring" id="hdRing" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg class="r" viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="hdArc" cx="60" cy="60" r="52"/></svg><div class="mid"><svg class="i" aria-hidden="true"><use href="#i-vol"/></svg><b id="hdPct" data-for="loading">0%</b></div></div>
-<h2 id="hdTitle">Natural HD voice</h2>
-<p class="cap" id="hdSub" aria-live="polite"></p>
-<div class="chips" data-for="offer"><span>≈ 93 MB</span><span>One time</span><span>Works offline</span><span>Free</span></div>
-<p class="cap" id="hdSize" data-for="loading"></p>
-<p class="cap" id="hdSpeed" data-for="loading"></p>
-<div class="wake" id="hdWake" data-for="loading"><i></i><span id="hdWakeT"></span></div>
-<details data-for="loading"><summary>Details</summary><div class="pfiles" id="hdFiles"></div></details>
-<div class="actions">
-<button class="btn primary" id="hdGo" type="button" data-for="offer"><svg class="i"><use href="#i-down"/></svg>Download now</button>
-<button class="btn" id="hdLater" type="button" data-for="offer">Later</button>
-<button class="btn" id="hdHide" type="button" data-for="loading">Hide</button>
-<button class="btn primary" id="hdRetry" type="button" data-for="error">Retry</button>
-<button class="btn" id="hdClose" type="button" data-for="error done">Close</button>
-</div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -320,7 +323,7 @@ const PROMPT=`Read the attached image or pasted English passage and turn it into
 Rules:
 1. Skip headings, instructions, page numbers, references and questions.
 2. Start from the first sentence of the actual passage and stop at the last sentence. Do not skip any sentence.
-3. In "vocabulary", list the hard words with their part of speech and a context-based Bengali meaning.
+3. In "vocabulary", list the hard words with their part of speech written in full (noun, verb, adjective, adverb, never n./v./adj.) and a context-based Bengali meaning.
 4. In "sentences", write every sentence in order with its hard words and a context-based Bengali meaning.
 5. Write a summary in English and in Bengali.
 6. Return only valid raw JSON. No markdown, no code fences, no extra text.
@@ -395,7 +398,7 @@ function go(n){
   stopSpeech();
   $$('.screen').forEach(s=>s.classList.toggle('active',s.id===n));
   $$('.dk').forEach(b=>{if(b.dataset.go===n)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  if(n==='home')renderHome();if(n==='study')renderStudy();if(n==='import')renderSheets();
+  if(n==='home')renderHome();if(n==='settings')renderSettings();if(n==='study')renderStudy();if(n==='import')renderSheets();
   [...$('#'+n).children].forEach((c,i)=>c.style.setProperty('--i',i));
   scrollTo({top:0});
 }
@@ -414,30 +417,40 @@ function renderHome(){
     ${row('goimport','i-up','Import JSON',n?`${n} saved ${n===1?'sheet':'sheets'}`:'No saved sheets')}
     ${row('goprompt','i-chat','AI prompt','Prompts for English and other subjects')}
     ${row('download','i-down','Download sheet','Save the active sheet as a clean page')}
-  </div>
-  <button class="card sw" role="switch" aria-checked="${light}" id="themeSw"><span><b>Light theme</b><br><span class="cap">Switch between dark and light</span></span><span class="track"><span class="knob"></span></span></button>`;
+  </div>`;
+}
+function renderSettings(){
+  const light=document.documentElement.dataset.theme==='light';
+  $('#settings').innerHTML=`<div class="head"><div><h1>Settings</h1></div></div>
+  <button class="card sw" role="switch" aria-checked="${light}" id="themeSw"><span><b>Light theme</b></span><span class="track"><span class="knob"></span></span></button>`;
 }
 function matches(o){return !q||JSON.stringify(o).toLowerCase().includes(q)}
-const bn=t=>test?`<button class="reveal" data-act="reveal">Show meaning</button><p class="bn" hidden>${esc(t)}</p>`:`<p class="bn">${esc(t)}</p>`;
+const bn=t=>test?`<button class="reveal" data-act="reveal">Show</button><p class="bn" hidden>${esc(t)}</p>`:`<p class="bn">${esc(t)}</p>`;
 const spk=(t,l='Pronounce')=>`<button class="ibtn sm" data-act="say" data-t="${esc(t)}" aria-label="${l}"><svg class="i"><use href="#i-vol"/></svg></button>`;
+const POSF={n:'noun',noun:'noun',v:'verb',verb:'verb',adj:'adjective',adjective:'adjective',adv:'adverb',adverb:'adverb',prep:'preposition',preposition:'preposition',pron:'pronoun',pronoun:'pronoun',conj:'conjunction',conjunction:'conjunction',interj:'interjection',interjection:'interjection',det:'determiner',determiner:'determiner',art:'article',article:'article',phr:'phrase',phrase:'phrase'};
+const posS=p=>{const t=String(p||'').trim();return t.split(/\s*[\/,&]\s*/).map(x=>POSF[x.toLowerCase().replace(/\.$/,'')]||x).join(' / ')};
 function renderStudy(){
-  const s=active();$('#stTitle').textContent=s?s.data.title:'No sheet';$('#stCap').textContent=s&&s.data.subject?'Studying '+s.data.subject:'Studying';
+  const s=active();$('#stTitle').textContent=s?s.data.title:'No sheet';
   const L=$('#list');
+  $('#cV').textContent=s?s.data.vocabulary.length:0;$('#cS').textContent=s?s.data.sentences.length:0;
   if(!s){L.innerHTML=`<div class="card empty"><h2>Nothing to study yet</h2><p>Import a lecture sheet in JSON format to see vocabulary, sentences and a summary here.</p><button class="btn primary" data-go="import">Import JSON</button></div>`;return}
   const d=s.data,en=(d.lang||'en')==='en';let h='';
+  const hl=x=>String(x||'').split(/[,;،]\s*/).filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('');
   if(tab==='vocab'){
     const a=d.vocabulary.filter(matches);
-    h=a.length?`<div class="grid">${a.map(v=>`<article class="item"><div class="top"><div><div class="word">${esc(v.word)}</div><span class="pos">${esc(v.pos)}</span></div>${spk(v.word,'Pronounce '+v.word)}</div>${bn(v.meaning)}</article>`).join('')}</div>`:none();
+    h=a.length?`<div class="vgrid">${a.map(v=>`<article class="vt"><div class="vh"><span class="pos">${esc(posS(v.pos))}</span>${spk(v.word,'Pronounce '+v.word)}</div><div class="word">${esc(v.word)}</div>${bn(v.meaning)}</article>`).join('')}</div>`:none();
   }else if(tab==='sent'){
     const a=d.sentences.filter(matches);
-    h=a.length?`<div class="grid">${a.map(x=>{
+    h=a.length?`<div class="tl">${a.map(x=>{
       const toks=x.english.split(/(\s+)/).map(t=>{const c=t.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');return !c?esc(t):`<button class="w" data-act="say" data-t="${esc(c)}">${esc(t)}</button>`}).join('');
-      return `<article class="item" data-sid="${esc(x.id)}"><div class="top"><span class="pill">${esc(x.id)}</span>${spk(x.english,'Read sentence')}</div><p class="en">${toks}</p>${x.hard_words?`<p class="hard">${en?'Hard words':'Key terms'}: ${esc(x.hard_words)}</p>`:''}${bn(x.bengali)}</article>`}).join('')}</div>`:none();
+      const hw=String(x.hard_words||'').split(/[,;،]\s*/).filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('');
+      return `<article class="item ti sc" data-sid="${esc(x.id)}"><div class="top"><span class="tn">${esc(x.id)}</span>${spk(x.english,'Read sentence')}</div><p class="en">${toks}</p>${x.hard_words?`<p class="hardl">Hard words: ${esc(x.hard_words)}</p>`:''}<div class="bnw">${bn(x.bengali)}</div></article>`}).join('')}</div>`:none();
   }else{
     const ok=matches(d.summary);
-    h=ok?`<div class="grid"><article class="item"><div class="top"><h2>${en?'English':'Summary'}</h2>${spk(d.summary.english,'Read summary')}</div><p class="en">${esc(d.summary.english)}</p></article><article class="item"><h2>${en?'Bengali':'Simple Bangla'}</h2>${bn(d.summary.bengali)}</article></div>`:none();
+    h=ok?`<div class="tl"><article class="item sc"><div class="top"><span class="tn">${en?'English':'Summary'}</span>${spk(d.summary.english,'Read summary')}</div><p class="en">${esc(d.summary.english)}</p></article><article class="item sc"><div class="top"><span class="tn">${en?'Bengali':'Simple Bangla'}</span></div><div class="bnw">${bn(d.summary.bengali)}</div></article></div>`:none();
   }
   L.innerHTML=h;
+  if(!reading)setReadBtn();
 }
 const none=()=>`<div class="card empty"><p>No matches found. Try a different search.</p></div>`;
 function renderSheets(){
@@ -449,180 +462,126 @@ function renderSheets(){
 }
 
 /* ---------- speech ---------- */
-/* HD voice: a small open-source neural voice (Kokoro) that runs inside the browser itself.
-   Same sound on every browser/phone/PC. No API key, no server. Downloaded once (~90MB), then cached. */
-/* browser bundle (kokoro.web.js). esm.sh gives a Node build that fails with 'fs.readFile is not implemented' */
-const KOKORO_URLS=['https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js','https://unpkg.com/kokoro-js@1.2.1/dist/kokoro.web.js'];
-const KOKORO_MODEL='onnx-community/Kokoro-82M-v1.0-ONNX';
-const HD=[
-  {k:'af_heart',name:'Heart · US female (HD)'},
-  {k:'af_bella',name:'Bella · US female (HD)'},
-  {k:'am_michael',name:'Michael · US male (HD)'},
-  {k:'am_fenrir',name:'Fenrir · US male (HD)'},
-  {k:'bf_emma',name:'Emma · UK female (HD)'},
-  {k:'bm_george',name:'George · UK male (HD)'}
-];
-let voices=[], hdTTS=null, hdLoading=null, hdFailed=false, actx=null, curSrc=null, curEnd=null, playId=0;
+/* ===== Our own voice engine: rule-based formant synthesizer. No model, no download, no server. ===== */
+const SR=16000;
+const PV={iy:[270,2290,3010],ih:[390,1990,2550],eh:[530,1840,2480],ae:[660,1720,2410],aa:[730,1090,2440],ao:[570,840,2410],uh:[440,1020,2240],uw:[300,870,2240],ah:[640,1190,2390],ax:[500,1500,2500],er:[490,1350,1690]};
+const PD={ey:['eh','iy'],ay:['aa','iy'],oy:['ao','iy'],aw:['aa','uw'],ow:['ao','uw']};
+const PS={w:[290,610,2150],y:[260,2070,3020],r:[310,1060,1380],l:[360,1100,2540],m:[250,1100,2200],n:[250,1500,2500],ng:[250,2000,2600]};
+const PF={s:[6000,.5,0],z:[6000,.35,1],sh:[3200,.5,0],zh:[3200,.35,1],f:[4500,.2,0],v:[4500,.15,1],th:[5000,.15,0],dh:[5000,.12,1],hh:[1500,.25,0]};
+const PB={p:[900,0],b:[900,1],t:[4200,0],d:[4200,1],k:[2200,0],g:[2200,1]};
+const FUNC=new Set('the a an of to and is in on at it for as or be by if so we he she me my you your his her its our they them their this that with from are was were has had have do does but not no can will would could should'.split(' '));
+const DICT={the:'dh ax',a:'ax',an:'ae n',of:'ah v',to:'t uw',and:'ae n d',is:'ih z',was:'w ah z',are:'aa r',you:'y uw',your:'y ao r',he:'hh iy',she:'sh iy',we:'w iy',me:'m iy',be:'b iy',they:'dh ey',their:'dh eh r',there:'dh eh r',this:'dh ih s',that:'dh ae t',these:'dh iy z',those:'dh ow z',then:'dh eh n',than:'dh ae n',them:'dh eh m',with:'w ih dh',from:'f r ah m',what:'w ah t',who:'hh uw',why:'w ay',where:'w eh r',were:'w er',would:'w uh d',could:'k uh d',should:'sh uh d',said:'s eh d',one:'w ah n',two:'t uw',do:'d uw',does:'d ah z',have:'hh ae v',has:'hh ae z',come:'k ah m',some:'s ah m',done:'d ah n',gone:'g ao n',love:'l ah v',move:'m uw v',give:'g ih v',live:'l ih v',put:'p uh t',full:'f uh l',pull:'p uh l',great:'g r ey t',people:'p iy p ax l',because:'b ih k ao z',through:'th r uw',though:'dh ow',thought:'th ao t',enough:'ih n ah f',know:'n ow',knew:'n uw',many:'m eh n iy',any:'eh n iy',only:'ow n l iy',once:'w ah n s',been:'b ih n',very:'v eh r iy',every:'eh v r iy',water:'w ao t er',father:'f aa dh er',mother:'m ah dh er',brother:'b r ah dh er',its:'ih t s',dont:'d ow n t',cant:'k ae n t',wont:'w ow n t',not:'n aa t',no:'n ow',go:'g ow',so:'s ow',my:'m ay',by:'b ay',his:'hh ih z',her:'hh er',our:'aw er',into:'ih n t uw',too:'t uw',also:'ao l s ow',other:'ah dh er',another:'ax n ah dh er',world:'w er l d',word:'w er d',work:'w er k',would:'w uh d',eye:'ay',eyes:'ay z',daedalus:'d eh d ax l ah s',icarus:'ih k ax r ah s'};
+const DICT2={terrible:'t eh r ax b ax l',terror:'t eh r er',error:'eh r er',mirror:'m ih r er',carry:'k ae r iy',marry:'m ae r iy',sorry:'s aa r iy',hurry:'hh er iy',worry:'w er iy',to:'t ax',and:'ax n d',of:'ax v',was:'w ax z',from:'f r ax m',for:'f er',can:'k ax n',but:'b ax t',at:'ax t',as:'ae z',in:'ih n',on:'aa n',it:'ih t',if:'ih f',or:'er',so:'s ow',at:'ae t',all:'ao l',also:'ao l s ow',always:'ao l w ey z',around:'ax r aw n d',away:'ax w ey',again:'ax g eh n',against:'ax g eh n s t',answer:'ae n s er',area:'eh r iy ax',beautiful:'b y uw t ax f ax l',beauty:'b y uw t iy',before:'b ih f ao r',began:'b ih g ae n',being:'b iy ih ng',believe:'b ih l iy v',between:'b ih t w iy n',both:'b ow th',bought:'b ao t',boy:'b oy',build:'b ih l d',built:'b ih l t',busy:'b ih z iy',buy:'b ay',caught:'k ao t',change:'ch ey n jh',strange:'s t r ey n jh',danger:'d ey n jh er',angel:'ey n jh ax l',child:'ch ay l d',children:'ch ih l d r ax n',climb:'k l ay m',cold:'k ow l d',country:'k ah n t r iy',course:'k ao r s',dead:'d eh d',death:'d eh th',deep:'d iy p',different:'d ih f r ax n t',door:'d ao r',during:'d uh r ih ng',early:'er l iy',earth:'er th',eight:'ey t',even:'iy v ax n',example:'ih g z ae m p ax l',face:'f ey s',family:'f ae m l iy',find:'f ay n d',fire:'f ay er',first:'f er s t',floor:'f l ao r',foot:'f uh t',four:'f ao r',friend:'f r eh n d',girl:'g er l',gold:'g ow l d',good:'g uh d',grow:'g r ow',guess:'g eh s',half:'hh ae f',hard:'hh aa r d',head:'hh eh d',heard:'hh er d',heart:'hh aa r t',heavy:'hh eh v iy',height:'hh ay t',high:'hh ay',hold:'hh ow l d',horse:'hh ao r s',hour:'aw er',house:'hh aw s',idea:'ay d iy ax',important:'ih m p ao r t ax n t',island:'ay l ax n d',kind:'k ay n d',laugh:'l ae f',learn:'l er n',life:'l ay f',light:'l ay t',listen:'l ih s ax n',little:'l ih t ax l',machine:'m ax sh iy n',might:'m ay t',mind:'m ay n d',money:'m ah n iy',month:'m ah n th',most:'m ow s t',mountain:'m aw n t ax n',music:'m y uw z ih k',nature:'n ey ch er',new:'n uw',night:'n ay t',nothing:'n ah th ih ng',number:'n ah m b er',often:'ao f ax n',old:'ow l d',own:'ow n',paper:'p ey p er',picture:'p ih k ch er',poor:'p uh r',power:'p aw er',tower:'t aw er',flower:'f l aw er',town:'t aw n',down:'d aw n',brown:'b r aw n',crown:'k r aw n',now:'n aw',how:'hh aw',cow:'k aw',owl:'aw l',problem:'p r aa b l ax m',pretty:'p r ih t iy',ready:'r eh d iy',right:'r ay t',river:'r ih v er',round:'r aw n d',school:'s k uw l',science:'s ay ax n s',sea:'s iy',sky:'s k ay',sign:'s ay n',sister:'s ih s t er',snow:'s n ow',sure:'sh uh r',table:'t ey b ax l',talk:'t ao k',walk:'w ao k',teach:'t iy ch',thousand:'th aw z ax n d',together:'t ax g eh dh er',told:'t ow l d',true:'t r uw',village:'v ih l ax jh',voice:'v oy s',want:'w aa n t',warm:'w ao r m',watch:'w aa ch',weather:'w eh dh er',weight:'w ey t',white:'w ay t',whole:'hh ow l',wild:'w ay l d',window:'w ih n d ow',woman:'w uh m ax n',women:'w ih m ax n',wonder:'w ah n d er',wood:'w uh d',write:'r ay t',wrong:'r ao ng',year:'y ih r',young:'y ah ng',clever:'k l eh v er',feather:'f eh dh er',feathers:'f eh dh er z',wax:'w ae k s',wings:'w ih ng z',wing:'w ih ng',flew:'f l uw',fell:'f eh l',ground:'g r aw n d',melt:'m eh l t',heat:'hh iy t',foolish:'f uw l ih sh',warned:'w ao r n d',escape:'ih s k ey p',labyrinth:'l ae b ax r ih n th',crete:'k r iy t',prison:'p r ih z ax n',cliff:'k l ih f',fearsome:'f ih r s ax m',king:'k ih ng',long:'l ao ng',song:'s ao ng',strong:'s t r ao ng',thing:'th ih ng',think:'th ih ng k',look:'l uh k',book:'b uh k',took:'t uh k',stood:'s t uh d',took:'t uh k',sun:'s ah n',run:'r ah n',fun:'f ah n',love:'l ah v',above:'ax b ah v',other:'ah dh er',nothing:'n ah th ih ng',something:'s ah m th ih ng',everything:'eh v r iy th ih ng',anything:'eh n iy th ih ng',use:'y uw z',used:'y uw z d',usually:'y uw zh ax l iy',language:'l ae ng g w ax jh',sentence:'s eh n t ax n s',vocabulary:'v ow k ae b y ax l eh r iy',meaning:'m iy n ih ng',english:'ih ng g l ih sh',bengali:'b eh ng g ao l iy',read:'r iy d',reading:'r iy d ih ng',learning:'l er n ih ng',word:'w er d',words:'w er d z',story:'s t ao r iy',study:'s t ah d iy',today:'t ax d ey',tomorrow:'t ax m aa r ow',yesterday:'y eh s t er d ey',early:'er l iy',whose:'hh uw z',whom:'hh uw m',which:'w ih ch',while:'w ay l',whale:'w ey l',wheel:'w iy l',when:'w eh n',watched:'w aa ch t',lived:'l ih v d',died:'d ay d',tried:'t r ay d',cried:'k r ay d',loved:'l ah v d',moved:'m uw v d',gave:'g ey v',have:'hh ae v',has:'hh ae z',give:'g ih v',gives:'g ih v z',son:'s ah n',fall:'f ao l',call:'k ao l',small:'s m ao l',tall:'t ao l',wall:'w ao l',ball:'b ao l'};
+Object.assign(DICT,DICT2);
+const VOW=new Set([...Object.keys(PV),...Object.keys(PD)]);
+function num(n){const o='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),t='_ _ twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+  n=+n;if(n<20)return o[n];if(n<100)return t[Math.floor(n/10)]+(n%10?' '+o[n%10]:'');if(n<1000)return o[Math.floor(n/100)]+' hundred'+(n%100?' '+num(n%100):'');return String(n).split('').map(d=>o[+d]).join(' ')}
+const RULES=[[/^dge/,'jh'],[/^ture$/,'ch er'],[/^ious$/,'iy ax s'],[/^ous$/,'ax s'],[/^ful$/,'f ax l'],[/^less$/,'l ax s'],[/^ness$/,'n ax s'],[/^ment$/,'m ax n t'],[/^able$/,'ax b ax l'],[/^ing$/,'ih ng'],[/^age$/,'ih jh'],[/^al$/,'ax l'],[/^ic$/,'ih k'],[/^ity$/,'ih t iy'],[/^alk/,'ao k'],[/^ea(?=d|th|lth|v|sure|ther)/,'eh'],[/^ear(?=th|n|ly|ch|d)/,'er'],[/^ear/,'ih r'],[/^our/,'ao r'],[/^oo(?=k|d\b|t\b)/,'uh'],[/^o(?=ld\b)/,'ow'],[/^i(?=nd\b|ld\b|gn)/,'ay'],[/^ow$/,'ow'],[/^ow(?=n|l)/,'aw'],[/^all/,'ao l'],[/^ai(?=r)/,'eh'],[/^ere$/,'ih r'],[/^ore$/,'ao r'],[/^are$/,'eh r'],[/^tch/,'ch'],[/^ch/,'ch'],[/^sh/,'sh'],[/^th/,'th'],[/^ph/,'f'],[/^ck/,'k'],[/^ng/,'ng'],[/^nk/,'ng k'],[/^gh/,''],[/^kn/,'n',1],[/^wr/,'r',1],[/^wh/,'w',1],[/^tion/,'sh ax n'],[/^sion/,'zh ax n'],[/^igh/,'ay'],
+ [/^(ee|ea|ie)/,'iy'],[/^oo/,'uw'],[/^(ai|ay|ey)/,'ey'],[/^oa/,'ow'],[/^ou/,'aw'],[/^(oi|oy)/,'oy'],[/^(au|aw)/,'ao'],[/^ar/,'aa r'],[/^or/,'ao r'],[/^(er|ir|ur)/,'er'],[/^qu/,'k w'],[/^x/,'k s'],[/^c(?=[eiy])/,'s'],[/^c/,'k'],[/^g(?=[eiy])/,'jh'],[/^j/,'jh'],[/^le$/,'ax l']];
+function g2p(w){
+  if(DICT[w])return DICT[w].split(' ');
+  if(w.length>4&&/ed$/.test(w)){const s=g2p(/[aeiou][^aeiouy]ed$/.test(w)?w.slice(0,-1):w.slice(0,-2)),l=s[s.length-1];return s.concat(/^[td]$/.test(l)?['ih','d']:/^(p|k|f|s|sh|th|ch)$/.test(l)?['t']:['d'])}
+  if(w.length>3&&/[^suis]s$/.test(w)){const s=g2p(w.slice(0,-1)),l=s[s.length-1];return s.concat(/^(s|z|sh|zh|ch|jh)$/.test(l)?['ih','z']:/^(p|t|k|f|th)$/.test(l)?['s']:['z'])}
+  const o=[],L=w.length,sy=(w.match(/[aeiouy]+/g)||[]).length;let i=0;
+  const long={a:'ey',e:'iy',i:'ay',o:'ow',u:'uw'};
+  while(i<L){
+    const r=w.slice(i),c=w[i];let hit=0;
+    for(const [re,ph,st] of RULES){const m=r.match(re);if(m&&(!st||i===0)){if(ph)o.push(...ph.split(' '));i+=m[0].length||1;hit=1;break}}
+    if(hit)continue;
+    if('aeiou'.includes(c)){
+      if(/^[aeiou][^aeiouy]e$/.test(r)){o.push(long[c]);o.push(w[i+1]);i+=3;continue}
+      if(c==='e'&&i===L-1&&L>2){i++;continue}
+      o.push({a:'ae',e:'eh',i:'ih',o:'aa',u:'ah'}[c]);i++;continue}
+    if(c==='y'){o.push(i===0?'y':i===L-1?(sy===1?'ay':'iy'):'ih');i++;continue}
+    if(c==='s'&&i>0&&'aeiouy'.includes(w[i-1])&&i<L-1&&'aeiouy'.includes(w[i+1])){o.push('z');i++;continue}
+    if(c===w[i-1]){i++;continue}
+    o.push(c==='h'?'hh':c);i++;
+  }
+  return o;
+}
+function words(text){
+  text=text.toLowerCase().replace(/[’']/g,'').replace(/\d+/g,m=>' '+num(m)+' ').replace(/[-–—_/]/g,' ').replace(/[^a-z.,;:!? ]/g,' ');
+  const out=[];
+  for(const m of text.matchAll(/([a-z ]+)([.,;:!?]*)/g)){
+    const ws=m[1].trim().split(/\s+/).filter(Boolean);if(!ws.length&&!m[2])continue;
+    out.push({ws,p:(m[2]||'.')[0]});
+  }
+  return out;
+}
+function seq(ph){
+  const o=[];
+  ph.ws.forEach((w,wi)=>{
+    const p=g2p(w).flatMap(x=>x==='jh'?['d','zh']:x==='ch'?['t','sh']:[x]);
+    const vi=p.map((x,i)=>VOW.has(x)?i:-1).filter(i=>i>=0),nv=vi.length;
+    let st=-1;
+    if(nv===1&&!FUNC.has(w))st=vi[0];
+    else if(nv>1){
+      const e=p.slice(-3).join(' ');
+      if(/sh ax n$|zh ax n$/.test(e)||/(ic|ical|ian|ial)$/.test(w))st=vi[nv-2];
+      else if(/ih t iy$/.test(p.join(' ')))st=vi[nv-3]!==undefined?vi[nv-3]:vi[0];
+      else if(nv===2&&/^(be|de|re|a|ex|con|com|pro|dis|en|em|sur|mis|im|in|un|ap|ac|ad|af|ag|al|as|at)/.test(w)&&!FUNC.has(w)&&p[vi[0]]==='ax')st=vi[1];
+      else if(nv===2&&/^(be|de|re|ex|con|com|pro|dis|em|sur|mis)/.test(w)&&!/(er|ing|ed|ly)$/.test(w))st=vi[1];
+      else if(nv===3&&/^(be|de|re|ex|pro|con|dis|mis)/.test(w)&&/(ed|ing)$/.test(w))st=vi[1];
+      else{st=vi.find(i=>p[i]!=='ax');if(st===undefined)st=-1}
+    }
+    if(nv>1&&!FUNC.has(w))p.forEach((x,i)=>{if(i!==st&&/^(ae|eh|aa|ah|uh)$/.test(x)&&i!==vi[nv-1]||(i!==st&&x==='ae'))p[i]='ax'});
+    p.forEach((x,i)=>o.push({p:x,s:i===st,w:wi}));
+  });
+  return o;
+}
+function frames(q,rate,lastWord){
+  const F=[],n=ms=>Math.max(1,Math.round(ms/5/rate));
+  const add=(c,f1,f2,f3,av,an,nc,st)=>{for(let i=0;i<c;i++)F.push({f1,f2,f3,av,an,nc,st})};
+  const N=q.length;
+  q.forEach((x,k)=>{
+    if(k>0&&q[k-1].w!==x.w)add(n(30),500,1500,2500,0,0,0,0);
+    const p=x.p,fin=x.w===lastWord&&(k>=N-3)?1.3:1,S=x.s?1.2:1,st=x.s?1:0,a=x.s?1:.75;
+    if(PV[p]){const[f1,f2,f3]=PV[p];add(n((p==='ax'?55:/^(ih|uh|eh|ah)$/.test(p)?80:110)*fin*S),f1,f2,f3,a,0,0,st)}
+    else if(PD[p]){const X=PV[PD[p][0]],Y=PV[PD[p][1]],c=n(150*fin*S),h=Math.ceil(c/2);add(h,...X,a,0,0,st);add(c-h,...Y,a,0,0,st)}
+    else if(PS[p]){const[f1,f2,f3]=PS[p];add(n(70*fin),f1,f2,f3,/^(m|n|ng)$/.test(p)?.55:.8,0,0,0)}
+    else if(PF[p]){const[c,am,v]=PF[p];add(n((v?70:95)*fin),500,1500,2500,v?.3:0,am,c,0)}
+    else if(PB[p]){const[c,v]=PB[p];add(n(55),300,1200,2300,v?.25:0,0,0,0);add(2,500,1500,2500,0,.5,c,0);if(!v)add(3,500,1500,2500,0,.15,1500,0)}
+  });
+  return F;
+}
+function res(f,bw){const C=-Math.exp(-2*Math.PI*bw/SR),B=2*Math.exp(-Math.PI*bw/SR)*Math.cos(2*Math.PI*f/SR);return[1-B-C,B,C]}
+function render(F,f0b,fs,end,rate,gap){
+  const N=F.length,out=new Float32Array(N*80+Math.round(gap/1000*SR));
+  const sm=k=>{const o=new Float32Array(N);for(let i=0;i<N;i++){let s=0;for(let j=-3;j<=3;j++)s+=F[Math.min(N-1,Math.max(0,i+j))][k];o[i]=s/7}return o};
+  const s1=sm('f1'),s2=sm('f2'),s3=sm('f3');
+  const y=[[0,0],[0,0],[0,0],[0,0],[0,0]],zn=[0,0];let ph=0,gp=0,pos=0;
+  for(let i=0;i<N;i++){
+    const f=F[i],pr=i/N;let f0=f0b*(1-.16*pr)*(1+.1*f.st);
+    if(end==='?'&&pr>.7)f0*=1+.3*(pr-.7)/.3;else if((end==='.'||end==='!')&&pr>.75)f0*=1-.15*(pr-.75)/.25;else if(end===','&&pr>.8)f0*=1.06;
+    const fr=[s1[i]*fs,s2[i]*fs,s3[i]*fs,3300*fs,4500*fs],bw=[70,100,150,250,300],co=fr.map((x,j)=>res(x,bw[j])),cn=res(f.nc||1000,1800);
+    for(let s=0;s<80;s++){
+      ph+=f0*(1+.01*(Math.random()-.5))/SR;if(ph>=1)ph-=1;
+      const g=ph<.5?.5*(1-Math.cos(2*Math.PI*ph)):0;let v=(g-gp)*40*f.av;gp=g;
+      v+=(Math.random()*2-1)*.01*f.av;
+      for(let j=0;j<5;j++){const[A,B,C]=co[j],o=A*v+B*y[j][0]+C*y[j][1];y[j][1]=y[j][0];y[j][0]=o;v=o}
+      let nz=0;if(f.an){const x=Math.random()*2-1,o=cn[0]*x+cn[1]*zn[0]+cn[2]*zn[1];zn[1]=zn[0];zn[0]=o;nz=o*f.an*1.5*(f.nc>3000?1:2)}
+      out[pos++]=v+nz;
+    }
+  }
+  return out;
+}
+const OWN=[{k:'o1',name:'Arjun · male (own voice)',f0:112,fs:1},{k:'o2',name:'Rafi · deep male (own voice)',f0:92,fs:.92},{k:'o3',name:'Nila · female (own voice)',f0:200,fs:1.17},{k:'o4',name:'Tuli · bright (own voice)',f0:235,fs:1.28}];
+function synth(text,key,speed){
+  const V=OWN.find(v=>v.k===key)||OWN[0],rate=Math.min(1.5,Math.max(.4,(+speed||1)*.78)),parts=[];
+  for(const ph of words(text)){
+    const q=seq(ph);if(!q.length)continue;
+    const gap=ph.p==='.'||ph.p==='!'||ph.p==='?'?450:ph.p===','?200:ph.p===';'||ph.p===':'?280:300;
+    parts.push(render(frames(q,rate,ph.ws.length-1),V.f0,V.fs,ph.p,rate,gap/rate));
+  }
+  let n=0;parts.forEach(p=>n+=p.length);const d=new Float32Array(n);let o=0;parts.forEach(p=>{d.set(p,o);o+=p.length});
+  let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(d[i]));const k=pk?.8/pk:1;
+  for(let i=0;i<n;i++)d[i]*=k;
+  for(let i=0;i<Math.min(160,n);i++)d[i]*=i/160;
+  return{data:d,sr:SR};
+}
+
+let voices=[],actx=null,curSrc=null,curEnd=null,playId=0;
 const hdCache=new Map();
-const HD_EXPECT=93e6; /* approx. size of the voice model, so the bar does not jump while files are discovered */
-const hd={files:{},phase:'idle',n:0,err:'',t0:0,lt:0,ll:0,sp:0,raf:0,cached:false,evt:0,src:0};
-const tmo=(p,ms,msg)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error(msg)),ms);p.then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);no(e)})});
-const mbs=n=>(n/1e6).toFixed(1);
-function hdOpen(o){const e=$('#hdOvl');if(e)e.hidden=!o;if(o)hdRender()}
-function hdSched(){if(!hd.raf)hd.raf=requestAnimationFrame(hdRender)}
-/* keep the screen awake while downloading */
-let wl=null;
-async function wakeOn(){
-  try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;hdSched()})}}catch(e){wl=null}
-  hdSched();
-}
-function wakeOff(){if(wl){const w=wl;wl=null;w.release().catch(()=>{})}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&hdLoading&&hd.phase!=='done'&&hd.phase!=='error')wakeOn()});
-function setHdBtn(){
-  const t=$('#hdBtnT');if(!t)return;
-  const st=hdState();
-  t.textContent=st==='done'?'HD voice ready':st==='loading'?'Downloading '+(hd.pct||0)+'%':st==='error'?'HD voice: retry':hd.cached?'Load HD voice':'Download HD voice';
-}
-function hdState(){return hd.phase==='idle'?'offer':hd.phase==='done'?'done':hd.phase==='error'?'error':'loading'}
-function hdRender(){
-  hd.raf=0;
-  const st=hdState();
-  let l=0,t=0;for(const k in hd.files){l+=hd.files[k].loaded;t+=hd.files[k].total}
-  const tot=Math.max(t,HD_EXPECT);let pct=Math.min(99,Math.floor(l/tot*100));
-  let stage='Loading voice engine…'+(hd.src>1?' (backup source)':'');
-  if(hd.phase==='download'){stage=pct>=99?'Starting voice engine…':'Downloading voice model…'}
-  else if(hd.phase==='voices'){pct=99;stage='Preparing voices '+hd.n+'/'+HD.length+'…'}
-  if(hd.phase==='done')pct=100;
-  if(hd.phase==='idle'||hd.phase==='engine')pct=0;
-  hd.pct=pct;
-  const now=performance.now();
-  if(now-hd.lt>=500){const inst=(l-hd.ll)/((now-hd.lt)/1000);hd.sp=hd.sp?hd.sp*.6+inst*.4:inst;hd.lt=now;hd.ll=l}
-  const T={offer:['Natural HD voice','A human-like voice that sounds the same on every phone and laptop. One-time download, then it works offline.'],
-    loading:['Downloading voice',stage],done:['All set','HD voice is ready. Tap Read to listen.'],error:['Download failed',hd.err||'']};
-  $('#hdOvl .hd').dataset.s=st;
-  $('#hdTitle').textContent=T[st][0];
-  $('#hdSub').textContent=T[st][1];
-  $('#hdArc').style.strokeDashoffset=326.7*(1-pct/100);
-  $('#hdRing').setAttribute('aria-valuenow',pct);
-  $('#hdPct').textContent=pct+'%';
-  $('#hdSize').textContent=hd.phase==='download'?mbs(l)+' / '+mbs(tot)+' MB':'';
-  $('#hdSpeed').textContent=(hd.phase==='download'&&hd.sp>1e4&&pct<99)?mbs(hd.sp)+' MB/s · about '+Math.max(1,Math.ceil((tot-l)/hd.sp))+'s left':'';
-  const wk=$('#hdWake');wk.classList.toggle('off',!wl);
-  $('#hdWakeT').textContent=wl?'Screen stays on while downloading':('wakeLock' in navigator?'Keep this screen open until it finishes':'Keep this screen open (your browser cannot keep it awake)');
-  $('#hdFiles').innerHTML=Object.keys(hd.files).filter(k=>hd.files[k].total>0).map(k=>{const f=hd.files[k],fp=Math.min(100,Math.floor(f.loaded/f.total*100));
-    return `<div class="pf"><div><span>${esc(k.split('/').pop())}</span><span>${mbs(f.loaded)} / ${mbs(f.total)} MB</span></div><div class="pbar sm"><span style="width:${fp}%"></span></div></div>`}).join('');
-  $$('#hdOvl [data-for]').forEach(e=>{e.hidden=!e.dataset.for.split(' ').includes(st)});
-  setHdBtn();
-}
-function hdProgress(p){
-  if(!p)return;
-  if(p.status==='ready'){hdSched();return}
-  if(!p.file)return;
-  if(p.status==='initiate'){hd.phase='download';hd.files[p.file]=hd.files[p.file]||{loaded:0,total:0}}
-  else if(p.status==='progress'){hd.phase='download';hd.files[p.file]={loaded:p.loaded||0,total:p.total||0}}
-  else if(p.status==='done'){const f=hd.files[p.file];if(f&&f.total)f.loaded=f.total}
-  hd.evt=Date.now();hdSched();
-}
-/* The voice engine runs in a Web Worker so the app never freezes while the model loads or speaks.
-   It also uses the models/ folder of this site first (fast), and falls back to huggingface.co. */
-function hdWorkerMain(){
-  let tts=null,LOCAL='',HFP='',q=Promise.resolve();
-  const orig=self.fetch.bind(self);
-  self.fetch=async function(input,init){
-    const url=typeof input==='string'?input:(input&&input.url)||'';
-    if(HFP&&url.startsWith(HFP)){
-      const rel=url.slice(HFP.length).replace(/^[^/]+\//,'');
-      try{const r=await orig(LOCAL+rel);if(r.ok&&!/text\/html/i.test(r.headers.get('content-type')||''))return r}catch(e){}
-    }
-    return orig(input,init);
-  };
-  const wait=(ms,msg)=>new Promise((_,no)=>setTimeout(()=>no(new Error(msg)),ms));
-  async function init(m){
-    LOCAL=m.local;HFP='https://huggingface.co/'+m.model+'/resolve/';
-    let lib,last;
-    for(let i=0;i<m.urls.length;i++){
-      postMessage({t:'src',n:i+1});
-      try{lib=await Promise.race([import(m.urls[i]),wait(45000,'Voice engine took too long to load.')]);break}catch(e){last=e}
-    }
-    if(!lib)throw last||new Error('Could not load the voice engine.');
-    tts=await lib.KokoroTTS.from_pretrained(m.model,{dtype:'q8',device:'wasm',
-      progress_callback:p=>postMessage({t:'progress',p:{status:p.status,file:p.file,loaded:p.loaded,total:p.total}})});
-    postMessage({t:'ready'});
-  }
-  async function gen(m){
-    const r=await tts.generate(m.text,{voice:m.voice,speed:m.speed});
-    const a=new Float32Array(r.audio);
-    postMessage({t:'audio',id:m.id,data:a,sr:r.sampling_rate},[a.buffer]);
-  }
-  onmessage=e=>{
-    const m=e.data;
-    q=q.then(()=>m.t==='init'?init(m):gen(m)).catch(err=>postMessage({t:'error',id:m.id,msg:String((err&&err.message)||err)}));
-  };
-}
-let hdW=null,hdGid=0;const hdPend=new Map();
-function hdGen(text,voice,speed){
-  return new Promise((ok,no)=>{
-    if(!hdW){no(new Error('Voice engine is not running.'));return}
-    const id=++hdGid;hdPend.set(id,{ok,no});
-    hdW.postMessage({t:'gen',id,text,voice,speed});
-  });
-}
-function hdKill(){
-  if(hdW){try{hdW.terminate()}catch(e){}hdW=null}
-  hdPend.forEach(p=>p.no(new Error('Voice engine stopped.')));hdPend.clear();
-}
-function loadHD(quiet){
-  if(hdTTS)return Promise.resolve(hdTTS);
-  if(hdLoading)return hdLoading;
-  hd.quiet=!!quiet;hd.prompted=true;
-  if(!quiet)wakeOn();
-  hd.files={};hd.phase='engine';hd.n=0;hd.err='';hd.sp=0;hd.ll=0;hd.lt=performance.now();hd.pct=0;hdFailed=false;
-  setTimeout(()=>{if(hdLoading&&hd.phase!=='done'&&!hd.quiet)hdOpen(true)},350);
-  hdRender();
-  hd.evt=Date.now();hd.src=0;
-  let stallT;
-  const stall=new Promise((_,no)=>{stallT=setInterval(()=>{
-    if((hd.phase==='download'||hd.phase==='voices'||hd.phase==='init')&&Date.now()-hd.evt>60000)no(new Error('No data for 60 seconds. The connection to the model server seems blocked or too slow.'))
-  },2000)});
-  const run=new Promise((ok,no)=>{
-    const code='('+hdWorkerMain.toString()+')()';
-    hdW=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})),{type:'module'});
-    hdW.onerror=e=>no(new Error((e&&e.message)||'Voice worker failed to start.'));
-    hdW.onmessage=e=>{
-      const m=e.data;
-      if(m.t==='src'){hd.src=m.n;hd.evt=Date.now();hdSched()}
-      else if(m.t==='progress')hdProgress(m.p);
-      else if(m.t==='ready')ok();
-      else if(m.t==='audio'){const p=hdPend.get(m.id);if(p){hdPend.delete(m.id);p.ok({data:m.data,sr:m.sr})}}
-      else if(m.t==='error'){const p=m.id&&hdPend.get(m.id);if(p){hdPend.delete(m.id);p.no(new Error(m.msg))}else no(new Error(m.msg))}
-    };
-    hdW.postMessage({t:'init',model:KOKORO_MODEL,urls:KOKORO_URLS,local:new URL('models/'+KOKORO_MODEL+'/',location.href).href});
-  }).then(async()=>{
-    hd.phase='voices';
-    for(const v of HD){hd.n++;hd.evt=Date.now();hdRender();await hdGen('Hi.',v.k,1)}   /* also caches every voice file for offline use */
-    return hdW;
-  });
-  hdLoading=Promise.race([run,stall]).then(t=>{
-    clearInterval(stallT);
-    hdTTS=t;hd.phase='done';hd.cached=true;hdRender();
-    wakeOff();
-    setTimeout(()=>{if(hd.phase==='done')hdOpen(false)},2500);
-    toast('HD voice ready');return t
-  }).catch(e=>{
-    clearInterval(stallT);
-    wakeOff();hdKill();
-    hdFailed=true;hdLoading=null;hd.phase='error';
-    hd.err=((e&&e.message)||e)+' Tap Retry to try again.';
-    if(!hd.quiet)hdOpen(true);hdRender();throw e
-  });
-  return hdLoading;
-}
-function hdDetectCache(){
-  if(!window.caches)return;
-  caches.open('transformers-cache').then(c=>c.keys()).then(ks=>{
-    if(ks.some(r=>/kokoro/i.test(r.url)&&/\.onnx/i.test(r.url))){hd.cached=true;setHdBtn()}
-  }).catch(()=>{});
-}
 function cancelAudio(){
   playId++;
   if(curSrc){try{curSrc.onended=null;curSrc.stop()}catch(e){}curSrc=null}
@@ -632,9 +591,8 @@ function cancelAll(){cancelAudio();if('speechSynthesis' in window)speechSynthesi
 async function hdAudio(text,voice,speed){
   const key=voice+'|'+speed+'|'+text;
   if(hdCache.has(key))return hdCache.get(key);
-  await loadHD();
-  const o=await hdGen(text,voice,speed);
-  hdCache.set(key,o);if(hdCache.size>60)hdCache.delete(hdCache.keys().next().value);
+  const o=synth(text,voice,speed);
+  hdCache.set(key,o);if(hdCache.size>80)hdCache.delete(hdCache.keys().next().value);
   return o;
 }
 async function speakHD(text,voice,end){
@@ -664,7 +622,8 @@ function setVoice(i){
 }
 function loadVoices(){
   const sys='speechSynthesis' in window?speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)):[];
-  voices=[...HD.map(h=>({name:h.name,lang:'en',k:h.k})),...sys];
+  const ind=sys.find(v=>/en[-_]IN/i.test(v.lang));   /* keep only English India; if this device has none, show the device's English voices */
+  voices=ind?[ind]:sys;
   const cur=$('#voice').value;
   $('#ddm').innerHTML=voices.map((v,i)=>`<button type="button" class="opt" role="option" data-i="${i}" aria-selected="false">${v.k?esc(v.name):esc(v.name)+' ('+esc(v.lang)+')'}</button>`).join('');
   let i=voices.findIndex(v=>v.name===prefs.voice);if(i<0&&cur!==''&&voices[+cur])i=+cur;if(i<0)i=0;
@@ -685,23 +644,26 @@ function browserSay(text,end,v){
 function say(text,end){
   const L=(active()?.data.lang||'en').toLowerCase();
   const v=voices[+$('#voice').value];
-  if(L.startsWith('en')&&v&&v.k&&!hdFailed){
-    if(hdTTS){speakHD(text,v.k,end);return}
-    if(!hdLoading&&hd.phase==='idle'&&!hd.prompted){hd.prompted=true;hdOpen(true)}
-    cancelAudio();browserSay(text,end,v);   /* HD not ready yet: use the device voice for now */
-  }else{cancelAudio();browserSay(text,end,v)}
+  if(L.startsWith('en')&&v&&v.k)speakHD(text,v.k,end);
+  else{cancelAudio();browserSay(text,end,v)}
 }
 function stopSpeech(){reading=false;cancelAll();setReadBtn()}
-function setReadBtn(){const b=$('#readAll');b.innerHTML=reading?'<svg class="i f"><use href="#i-stop"/></svg><span>Stop reading</span>':'<svg class="i f"><use href="#i-play"/></svg><span>Read all sentences</span>';$$('.item.reading').forEach(e=>e.classList.remove('reading'))}
+const readLabel=()=>tab==='vocab'?'Read all words':tab==='sum'?'Read summary':'Read all sentences';
+function setReadBtn(){const b=$('#readAll');b.innerHTML=reading?'<svg class="i f"><use href="#i-stop"/></svg><span>Stop reading</span>':'<svg class="i f"><use href="#i-play"/></svg><span>'+readLabel()+'</span>';b.setAttribute('aria-label',reading?'Stop reading':readLabel());$$('.item.reading,.vt.reading').forEach(e=>e.classList.remove('reading'))}
 function readAll(){
-  const s=active();if(!s||!s.data.sentences.length){toast('No sentences to read');return}
+  const s=active();if(!s){return}
   if(reading){stopSpeech();return}
-  tab='sent';q='';$('#q').value='';syncTabs();renderStudy();
+  let els,txt;
+  if(tab==='vocab'){els=$$('.vt');txt=els.map(e=>e.querySelector('.word').textContent)}
+  else if(tab==='sent'){els=$$('.item.ti');txt=els.map(e=>e.querySelector('.en').textContent)}
+  else{els=$$('.item.sc');txt=[s.data.summary.english];els=[els[0]]}
+  txt=txt.filter((t,i)=>t&&els[i]);
+  if(!els.length||!txt.length){toast('Nothing to read');return}
   reading=true;setReadBtn();cancelAll();
-  const a=s.data.sentences;let i=0;
-  (function next(){if(!reading||i>=a.length){reading=false;setReadBtn();return}
-    const el=$(`[data-sid="${CSS.escape(String(a[i].id))}"]`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
-    say(a[i++].english,()=>setTimeout(next,250))})();
+  let i=0;
+  (function next(){if(!reading||i>=txt.length){reading=false;setReadBtn();return}
+    const el=els[i];if(el){el.classList.add('reading');el.scrollIntoView({block:'center',behavior:'smooth'})}
+    say(txt[i++],()=>{if(el)el.classList.remove('reading');setTimeout(next,250)})})();
 }
 function syncTabs(){$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===tab))}
 
@@ -715,7 +677,7 @@ body{font-family:system-ui,'Noto Sans Bengali','Nirmala UI',sans-serif;color:#11
 h1{font-size:1.6rem}h2{font-size:1.15rem;margin:1.75rem 0 .5rem}
 table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{border:.0625rem solid #bbb;padding:.4rem .6rem;text-align:left;vertical-align:top}th{background:#eee}tr{break-inside:avoid}
 @media print{body{padding:0}}</style></head><body><h1>${esc(d.title)}</h1>
-<h2>Vocabulary</h2>${tb(['No.','Word','Part of speech','Meaning'],d.vocabulary.map((v,i)=>`<tr><td>${i+1}</td><td><b>${esc(v.word)}</b></td><td>${esc(v.pos)}</td><td>${esc(v.meaning)}</td></tr>`).join(''))}
+<h2>Vocabulary</h2>${tb(['No.','Word','Part of speech','Meaning'],d.vocabulary.map((v,i)=>`<tr><td>${i+1}</td><td><b>${esc(v.word)}</b></td><td>${esc(posS(v.pos))}</td><td>${esc(v.meaning)}</td></tr>`).join(''))}
 <h2>Sentence by Sentence Meaning</h2>${tb(['No.',en?'English':'Text',en?'Hard words':'Key terms',en?'Bengali':'Explanation'],d.sentences.map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.english)}</td><td>${esc(s.hard_words)}</td><td>${esc(s.bengali)}</td></tr>`).join(''))}
 <h2>Summary</h2>${tb([en?'English':'Summary',en?'Bengali':'Simple Bangla'],`<tr><td>${esc(d.summary.english)}</td><td>${esc(d.summary.bengali)}</td></tr>`)}
 </body></html>`;
@@ -730,7 +692,7 @@ function printSheet(d,name){
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
-  const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;syncTabs();renderStudy();return}
+  const t=e.target.closest('[data-tab]');if(t){if(reading)stopSpeech();tab=t.dataset.tab;syncTabs();renderStudy();setReadBtn();return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act, s=active(), id=b.closest('[data-id]')?.dataset.id||b.dataset.id;
   switch(act){
@@ -763,7 +725,7 @@ function askName(def,label){return new Promise(res=>{
 const ddb=$('#ddb'),ddm=$('#ddm');
 const ddOpen=o=>{ddm.hidden=!o;ddb.setAttribute('aria-expanded',o)};
 ddb.onclick=()=>ddOpen(ddm.hidden);
-ddm.onclick=e=>{const o=e.target.closest('.opt');if(!o)return;setVoice(+o.dataset.i);prefs.voice=voices[+o.dataset.i].name;savePrefs();ddOpen(false);ddb.focus();if(voices[+o.dataset.i].k&&!hdTTS&&!hdLoading)hdOpen(true)};
+ddm.onclick=e=>{const o=e.target.closest('.opt');if(!o)return;setVoice(+o.dataset.i);prefs.voice=voices[+o.dataset.i].name;savePrefs();ddOpen(false);ddb.focus()};
 document.addEventListener('click',e=>{if(!e.target.closest('#dd'))ddOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ddOpen(false)});
 $('#testSw').onclick=function(){test=!test;this.setAttribute('aria-checked',test);renderStudy()};
@@ -771,32 +733,33 @@ $('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();renderStudy()};
 $('#rate').oninput=e=>{$('#rateV').textContent=(+e.target.value).toFixed(1)+'x';prefs.rate=e.target.value;savePrefs()};
 if(prefs.rate){$('#rate').value=prefs.rate;$('#rateV').textContent=(+prefs.rate).toFixed(1)+'x'}
 $('#readAll').onclick=readAll;
-$('#hdBtn').onclick=()=>hdOpen(true);
-$('#hdHide').onclick=()=>hdOpen(false);
-$('#hdClose').onclick=()=>hdOpen(false);
-$('#hdLater').onclick=()=>hdOpen(false);
-$('#hdGo').onclick=()=>{loadHD(false).catch(()=>{})};
-$('#hdRetry').onclick=()=>{hdFailed=false;loadHD().catch(()=>{})};
-$('#hdOvl').onclick=e=>{if(e.target.id==='hdOvl')hdOpen(false)};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#hdOvl').hidden)hdOpen(false)});
-hdDetectCache();setHdBtn();
-setTimeout(()=>{
-  if(hdTTS||hdLoading)return;
-  if(hd.cached){loadHD(true).catch(()=>{});return}
-  try{if(sessionStorage.getItem('hdAsked'))return;sessionStorage.setItem('hdAsked','1')}catch(e){}
-  hd.prompted=true;hdOpen(true);
-},1800);
+$('#tune').onclick=()=>{const c=$('#ctl');c.hidden=!c.hidden;$('#tune').setAttribute('aria-expanded',!c.hidden)};
 
 $('#pick').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.onerror=()=>toast('Could not read the file');r.readAsText(f);e.target.value=''};
 $('#doImport').onclick=()=>{const v=$('#paste').value;if(!v.trim()){$('#msg').textContent='Paste JSON text first.';return}importText(v)};
-$('#ptxt1').textContent=PROMPT;$('#ptxt2').textContent=PROMPT2;
+const PSEL=[
+ {k:'en',name:'English',cap:'Attach a photo or paste an English passage with this prompt. Then import the JSON it returns.',txt:PROMPT,btn:'Copy English prompt'},
+ {k:'other',name:'Bangla & other subjects',cap:'For Bangla, Science, History, ICT and more. The field named "english" holds the original text in the lesson\'s own language.',txt:PROMPT2,btn:'Copy prompt'}];
+function setPrompt(i){
+  const x=PSEL[i];
+  $('#pddv').textContent=x.name;$('#pcap').textContent=x.cap;$('#ptxt').textContent=x.txt;$('#pcopyT').textContent=x.btn;$('#pcopy').dataset.p=x.k;
+  $$('#pddm .opt').forEach(o=>o.setAttribute('aria-selected',o.dataset.i===String(i)));
+}
+$('#pddm').innerHTML=PSEL.map((x,i)=>`<button type="button" class="opt" role="option" data-i="${i}" aria-selected="false">${esc(x.name)}</button>`).join('');
+const pddb=$('#pddb'),pddm=$('#pddm');
+const pdOpen=o=>{pddm.hidden=!o;pddb.setAttribute('aria-expanded',o)};
+pddb.onclick=()=>pdOpen(pddm.hidden);
+pddm.onclick=e=>{const o=e.target.closest('.opt');if(!o)return;setPrompt(+o.dataset.i);pdOpen(false);pddb.focus()};
+document.addEventListener('click',e=>{if(!e.target.closest('#pdd'))pdOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pdOpen(false)});
+setPrompt(0);
 loadVoices();if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=loadVoices;
 const applyMeta=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()};
 applyMeta();
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 const start=new URLSearchParams(location.search).get('go');
-go(['home','study','import','prompt'].includes(start)?start:'home');
+go(['home','study','import','prompt','settings'].includes(start)?start:'study');
 </script>
 </body>
 </html>
