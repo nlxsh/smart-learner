@@ -165,6 +165,39 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:var(--font);font-size
 .ovl[hidden]{display:none}
 .dlg{width:100%;max-width:26rem;display:flex;flex-direction:column;gap:1rem;animation:rise var(--dur) var(--ease)}
 .dlg .actions .btn{flex:1}
+.pbar{height:.75rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden}
+.pbar>span{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit;transition:width .25s linear}
+.pbar.sm{height:.375rem}
+.prow{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem .75rem}
+.prow b{font-size:1.75rem;font-variant-numeric:tabular-nums}
+.pfiles{display:flex;flex-direction:column;gap:.75rem;max-height:30vh;overflow:auto}
+.pf{display:flex;flex-direction:column;gap:.375rem;font-size:.875rem}
+.pf div:first-child{display:flex;justify-content:space-between;gap:.75rem}
+.pf span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1rem}
+.hd h2{margin:0}
+.hd [hidden]{display:none!important}
+.hd-ring{position:relative;width:8.5rem;height:8.5rem}
+.hd-ring svg.r{width:100%;height:100%;transform:rotate(-90deg)}
+.hd-ring circle{fill:none;stroke-width:9}
+.hd-ring .bg{stroke:color-mix(in srgb,var(--text) 12%,transparent)}
+.hd-ring .fg{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset .3s linear}
+.hd-ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.125rem}
+.hd-ring .mid b{font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1}
+.hd-ring .mid svg{width:1.75rem;height:1.75rem;color:var(--accent)}
+@keyframes hdp{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.12);opacity:1}}
+.hd[data-s=loading] .hd-ring .mid svg{animation:hdp 1.4s ease-in-out infinite}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+.chips span{padding:.375rem .875rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--text) 8%,var(--surface));font-size:var(--fs-small);font-weight:700}
+.wake{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--text) 8%,var(--surface));font-size:var(--fs-small)}
+.wake i{width:.5rem;height:.5rem;border-radius:50%;background:#3ddc84;flex:none}
+.wake.off i{background:#f5a623}
+.hd details{width:100%;text-align:left}
+.hd summary{cursor:pointer;color:var(--muted);font-size:var(--fs-small);text-align:center;padding:.25rem}
+.hd details .pfiles{margin-top:.75rem}
+.hd .actions{justify-content:center;width:100%}
+.hd .actions .btn{flex:1 1 auto}
+@media (prefers-reduced-motion:reduce){.hd[data-s=loading] .hd-ring .mid svg{animation:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
 @media print{.dock,.toast{display:none}}
 </style>
@@ -240,7 +273,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:var(--font);font-size
     <div class="head"><div><p class="cap">For ChatGPT, Gemini or any AI</p><h1>AI prompt</h1></div></div>
     <div class="card" style="display:flex;flex-direction:column;gap:1rem">
       <h2>English lessons</h2>
-      <p class="cap">Attach a photo or paste an English passage with this prompt. Then download the .json file it gives you and import it here.</p>
+      <p class="cap">Attach a photo or paste an English passage with this prompt. Then import the JSON it returns.</p>
       <pre id="ptxt1"></pre>
       <button class="btn primary" data-act="copyprompt" data-p="en"><svg class="i"><use href="#i-copy"/></svg>Copy English prompt</button>
     </div>
@@ -260,6 +293,22 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:var(--font);font-size
   <button class="dk" data-go="prompt" aria-label="AI prompt"><svg class="i"><use href="#i-chat"/></svg><span>Prompt</span></button>
 </nav>
 <div class="ovl" id="ovl" hidden><div class="card dlg" role="dialog" aria-modal="true" aria-labelledby="dTitle"><h2 id="dTitle">Save as</h2><p class="cap">Choose a file name for this lecture sheet.</p><input class="input" id="dName" type="text" aria-label="File name" autocomplete="off"><div class="actions"><button class="btn" id="dCancel" type="button">Cancel</button><button class="btn primary" id="dOk" type="button">Save</button></div></div></div>
+<div class="ovl" id="hdOvl" hidden><div class="card dlg hd" role="dialog" aria-modal="true" aria-labelledby="hdTitle" data-s="offer">
+<div class="hd-ring" id="hdRing" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg class="r" viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="hdArc" cx="60" cy="60" r="52"/></svg><div class="mid"><svg class="i" aria-hidden="true"><use href="#i-vol"/></svg><b id="hdPct" data-for="loading">0%</b></div></div>
+<h2 id="hdTitle">Natural HD voice</h2>
+<p class="cap" id="hdSub" aria-live="polite"></p>
+<div class="chips" data-for="offer"><span>≈ 93 MB</span><span>One time</span><span>Works offline</span><span>Free</span></div>
+<p class="cap" id="hdSize" data-for="loading"></p>
+<p class="cap" id="hdSpeed" data-for="loading"></p>
+<div class="wake" id="hdWake" data-for="loading"><i></i><span id="hdWakeT"></span></div>
+<details data-for="loading"><summary>Details</summary><div class="pfiles" id="hdFiles"></div></details>
+<div class="actions">
+<button class="btn primary" id="hdGo" type="button" data-for="offer"><svg class="i"><use href="#i-down"/></svg>Download now</button>
+<button class="btn" id="hdLater" type="button" data-for="offer">Later</button>
+<button class="btn" id="hdHide" type="button" data-for="loading">Hide</button>
+<button class="btn primary" id="hdRetry" type="button" data-for="error">Retry</button>
+<button class="btn" id="hdClose" type="button" data-for="error done">Close</button>
+</div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -273,8 +322,7 @@ Rules:
 3. In "vocabulary", list the hard words with their part of speech and a context-based Bengali meaning.
 4. In "sentences", write every sentence in order with its hard words and a context-based Bengali meaning.
 5. Write a summary in English and in Bengali.
-6. Deliver the result as a downloadable UTF-8 file named after the title, with the extension .json (for example The-Legend-of-Gazi.json), and give me the download link. Do not paste the JSON in the chat. The file must contain only valid raw JSON: no markdown, no code fences, no extra text.
-7. Only if you cannot create files, return the raw JSON alone as one code block.
+6. Return only valid raw JSON. No markdown, no code fences, no extra text.
 
 Use exactly this schema:
 {"title": "...", "vocabulary": [{"word": "...", "pos": "...", "meaning": "..."}], "sentences": [{"id": 1, "english": "...", "hard_words": "...", "bengali": "..."}], "summary": {"english": "...", "bengali": "..."}}`;
@@ -289,8 +337,7 @@ Rules:
 5. In "vocabulary", list the important or difficult words, terms, names and formulas. "word" is the term, "pos" is its kind (for example term, name, place, formula, noun), "meaning" is a simple, context-based explanation in Bangla.
 6. In "sentences", write every sentence or point in order. "english" holds the original line exactly as in the lesson, in its own language even if it is Bangla. "hard_words" lists the key terms in that line. "bengali" is a simple, context-based Bangla explanation of the line.
 7. In "summary", "english" is a short summary in the lesson's own language and "bengali" is a short summary in simple Bangla.
-8. Deliver the result as a downloadable UTF-8 file named after the title, with the extension .json (for example Photosynthesis.json), and give me the download link. Do not paste the JSON in the chat. The file must contain only valid raw JSON: no markdown, no code fences, no extra text.
-9. Only if you cannot create files, return the raw JSON alone as one code block.
+8. Return only valid raw JSON. No markdown, no code fences, no extra text.
 
 Use exactly this schema:
 {"title": "...", "subject": "...", "lang": "bn", "vocabulary": [{"word": "...", "pos": "...", "meaning": "..."}], "sentences": [{"id": 1, "english": "...", "hard_words": "...", "bengali": "..."}], "summary": {"english": "...", "bengali": "..."}}`;
@@ -401,37 +448,219 @@ function renderSheets(){
 }
 
 /* ---------- speech ---------- */
-let voices=[];
+/* HD voice: a small open-source neural voice (Kokoro) that runs inside the browser itself.
+   Same sound on every browser/phone/PC. No API key, no server. Downloaded once (~90MB), then cached. */
+const KOKORO_URLS=['https://esm.sh/kokoro-js@1.2.1','https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js'];
+const KOKORO_MODEL='onnx-community/Kokoro-82M-v1.0-ONNX';
+const HD=[
+  {k:'af_heart',name:'Heart · US female (HD)'},
+  {k:'af_bella',name:'Bella · US female (HD)'},
+  {k:'am_michael',name:'Michael · US male (HD)'},
+  {k:'am_fenrir',name:'Fenrir · US male (HD)'},
+  {k:'bf_emma',name:'Emma · UK female (HD)'},
+  {k:'bm_george',name:'George · UK male (HD)'}
+];
+let voices=[], hdTTS=null, hdLoading=null, hdFailed=false, actx=null, curSrc=null, curEnd=null, playId=0;
+const hdCache=new Map();
+const HD_EXPECT=93e6; /* approx. size of the voice model, so the bar does not jump while files are discovered */
+const hd={files:{},phase:'idle',n:0,err:'',t0:0,lt:0,ll:0,sp:0,raf:0,cached:false,evt:0,src:0};
+const tmo=(p,ms,msg)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error(msg)),ms);p.then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);no(e)})});
+const mbs=n=>(n/1e6).toFixed(1);
+function hdOpen(o){const e=$('#hdOvl');if(e)e.hidden=!o;if(o)hdRender()}
+function hdSched(){if(!hd.raf)hd.raf=requestAnimationFrame(hdRender)}
+/* keep the screen awake while downloading */
+let wl=null;
+async function wakeOn(){
+  try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;hdSched()})}}catch(e){wl=null}
+  hdSched();
+}
+function wakeOff(){if(wl){const w=wl;wl=null;w.release().catch(()=>{})}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&hdLoading&&hd.phase!=='done'&&hd.phase!=='error')wakeOn()});
+function hdState(){return hd.phase==='idle'?'offer':hd.phase==='done'?'done':hd.phase==='error'?'error':'loading'}
+function hdRender(){
+  hd.raf=0;
+  const st=hdState();
+  let l=0,t=0;for(const k in hd.files){l+=hd.files[k].loaded;t+=hd.files[k].total}
+  const tot=Math.max(t,HD_EXPECT);let pct=Math.min(99,Math.floor(l/tot*100));
+  let stage='Loading voice engine…'+(hd.src>1?' (backup source)':'');
+  if(hd.phase==='download'){stage=pct>=99?'Starting voice engine…':'Downloading voice model…'}
+  else if(hd.phase==='voices'){pct=99;stage='Preparing voices '+hd.n+'/'+HD.length+'…'}
+  if(hd.phase==='done')pct=100;
+  if(hd.phase==='idle'||hd.phase==='engine')pct=0;
+  hd.pct=pct;
+  const now=performance.now();
+  if(now-hd.lt>=500){const inst=(l-hd.ll)/((now-hd.lt)/1000);hd.sp=hd.sp?hd.sp*.6+inst*.4:inst;hd.lt=now;hd.ll=l}
+  const T={offer:['Natural HD voice','A human-like voice that sounds the same on every phone and laptop. One-time download, then it works offline.'],
+    loading:['Downloading voice',stage],done:['All set','HD voice is ready. Tap Read to listen.'],error:['Download failed',hd.err||'']};
+  $('#hdOvl .hd').dataset.s=st;
+  $('#hdTitle').textContent=T[st][0];
+  $('#hdSub').textContent=T[st][1];
+  $('#hdArc').style.strokeDashoffset=326.7*(1-pct/100);
+  $('#hdRing').setAttribute('aria-valuenow',pct);
+  $('#hdPct').textContent=pct+'%';
+  $('#hdSize').textContent=hd.phase==='download'?mbs(l)+' / '+mbs(tot)+' MB':'';
+  $('#hdSpeed').textContent=(hd.phase==='download'&&hd.sp>1e4&&pct<99)?mbs(hd.sp)+' MB/s · about '+Math.max(1,Math.ceil((tot-l)/hd.sp))+'s left':'';
+  const wk=$('#hdWake');wk.classList.toggle('off',!wl);
+  $('#hdWakeT').textContent=wl?'Screen stays on while downloading':('wakeLock' in navigator?'Keep this screen open until it finishes':'Keep this screen open (your browser cannot keep it awake)');
+  $('#hdFiles').innerHTML=Object.keys(hd.files).filter(k=>hd.files[k].total>0).map(k=>{const f=hd.files[k],fp=Math.min(100,Math.floor(f.loaded/f.total*100));
+    return `<div class="pf"><div><span>${esc(k.split('/').pop())}</span><span>${mbs(f.loaded)} / ${mbs(f.total)} MB</span></div><div class="pbar sm"><span style="width:${fp}%"></span></div></div>`}).join('');
+  $$('#hdOvl [data-for]').forEach(e=>{e.hidden=!e.dataset.for.split(' ').includes(st)});
+}
+function hdProgress(p){
+  if(!p)return;
+  if(p.status==='ready'){hdSched();return}
+  if(!p.file)return;
+  if(p.status==='initiate'){hd.phase='download';hd.files[p.file]=hd.files[p.file]||{loaded:0,total:0}}
+  else if(p.status==='progress'){hd.phase='download';hd.files[p.file]={loaded:p.loaded||0,total:p.total||0}}
+  else if(p.status==='done'){const f=hd.files[p.file];if(f&&f.total)f.loaded=f.total}
+  hd.evt=Date.now();hdSched();
+}
+/* Local-first model files: if the repo has a models/ folder, use it (fast, no huggingface needed). Otherwise fall back to huggingface.co. */
+let localHooked=false;
+function hookLocalModels(){
+  if(localHooked)return;localHooked=true;
+  const HF='https://huggingface.co/'+KOKORO_MODEL+'/resolve/';
+  const LOCAL=new URL('models/'+KOKORO_MODEL+'/',location.href).href;
+  const orig=window.fetch.bind(window);
+  window.fetch=async function(input,init){
+    const url=typeof input==='string'?input:(input&&input.url)||'';
+    if(url.startsWith(HF)){
+      const rel=url.slice(HF.length).replace(/^[^/]+\//,'');
+      try{
+        const r=await orig(LOCAL+rel);
+        if(r.ok&&!/text\/html/i.test(r.headers.get('content-type')||''))return r;
+      }catch(e){}
+    }
+    return orig(input,init);
+  };
+}
+function loadHD(quiet){
+  if(hdTTS)return Promise.resolve(hdTTS);
+  if(hdLoading)return hdLoading;
+  hookLocalModels();
+  hd.quiet=!!quiet;hd.prompted=true;
+  if(!quiet)wakeOn();
+  hd.files={};hd.phase='engine';hd.n=0;hd.err='';hd.sp=0;hd.ll=0;hd.lt=performance.now();hd.pct=0;hdFailed=false;
+  setTimeout(()=>{if(hdLoading&&hd.phase!=='done'&&!hd.quiet)hdOpen(true)},350);
+  hdRender();
+  hd.evt=Date.now();hd.src=0;
+  let stallT;
+  const stall=new Promise((_,no)=>{stallT=setInterval(()=>{
+    if((hd.phase==='download'||hd.phase==='voices'||hd.phase==='init')&&Date.now()-hd.evt>60000)no(new Error('No data for 60 seconds. The connection to the model server (huggingface.co) seems blocked or too slow.'))
+  },2000)});
+  const loadLib=async()=>{
+    let last;
+    for(const u of KOKORO_URLS){
+      hd.src++;hdRender();
+      try{return await tmo(import(u),45000,'Voice engine took too long to load.')}catch(e){last=e}
+    }
+    throw last||new Error('Could not load the voice engine.');
+  };
+  const run=(async()=>{
+    const m=await loadLib();
+    hd.evt=Date.now();
+    const t=await m.KokoroTTS.from_pretrained(KOKORO_MODEL,{dtype:'q8',device:'wasm',progress_callback:hdProgress});
+    hd.phase='voices';
+    for(const v of HD){hd.n++;hd.evt=Date.now();hdRender();await t.generate('Hi.',{voice:v.k})}   /* also caches every voice file for offline use */
+    return t;
+  })();
+  hdLoading=Promise.race([run,stall]).then(t=>{
+    clearInterval(stallT);
+    hdTTS=t;hd.phase='done';hd.cached=true;hdRender();
+    wakeOff();
+    setTimeout(()=>{if(hd.phase==='done')hdOpen(false)},2500);
+    toast('HD voice ready');return t
+  }).catch(e=>{
+    clearInterval(stallT);
+    wakeOff();
+    hdFailed=true;hdLoading=null;hd.phase='error';
+    hd.err=((e&&e.message)||e)+' Tap Retry to try again.';
+    if(!hd.quiet)hdOpen(true);hdRender();throw e
+  });
+  return hdLoading;
+}
+function hdDetectCache(){
+  if(!window.caches)return;
+  caches.open('transformers-cache').then(c=>c.keys()).then(ks=>{
+    if(ks.some(r=>/kokoro/i.test(r.url)&&/\.onnx/i.test(r.url))){hd.cached=true}
+  }).catch(()=>{});
+}
+function cancelAudio(){
+  playId++;
+  if(curSrc){try{curSrc.onended=null;curSrc.stop()}catch(e){}curSrc=null}
+  const e=curEnd;curEnd=null;if(e)e();
+}
+function cancelAll(){cancelAudio();if('speechSynthesis' in window)speechSynthesis.cancel()}
+async function hdAudio(text,voice,speed){
+  const key=voice+'|'+speed+'|'+text;
+  if(hdCache.has(key))return hdCache.get(key);
+  const tts=await loadHD();
+  const r=await tts.generate(text,{voice,speed});
+  const o={data:r.audio,sr:r.sampling_rate};
+  hdCache.set(key,o);if(hdCache.size>60)hdCache.delete(hdCache.keys().next().value);
+  return o;
+}
+async function speakHD(text,voice,end){
+  cancelAll();
+  const id=++playId, speed=+$('#rate').value||1;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  try{
+    if(!AC)throw new Error('no audio');
+    if(!actx)actx=new AC();
+    if(actx.state==='suspended')actx.resume();
+    const o=await hdAudio(text,voice,speed);
+    if(id!==playId)return;
+    const buf=actx.createBuffer(1,o.data.length,o.sr);buf.getChannelData(0).set(o.data);
+    const src=actx.createBufferSource();src.buffer=buf;src.connect(actx.destination);
+    curSrc=src;curEnd=end||null;
+    src.onended=()=>{if(curSrc===src){curSrc=null;const e=curEnd;curEnd=null;e&&e()}};
+    src.start();
+  }catch(err){
+    if(id!==playId)return;
+    browserSay(text,end,null);   // fallback to the device voice
+  }
+}
 function setVoice(i){
   $('#voice').value=i;const v=voices[i];
-  $('#ddv').textContent=v?`${v.name} (${v.lang})`:'Default voice';
+  $('#ddv').textContent=v?(v.k?v.name:`${v.name} (${v.lang})`):'Default voice';
   $$('#ddm .opt').forEach(o=>o.setAttribute('aria-selected',o.dataset.i===String(i)));
 }
 function loadVoices(){
-  if(!('speechSynthesis' in window))return;
-  voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  const sys='speechSynthesis' in window?speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)):[];
+  voices=[...HD.map(h=>({name:h.name,lang:'en',k:h.k})),...sys];
   const cur=$('#voice').value;
-  $('#ddm').innerHTML=voices.map((v,i)=>`<button type="button" class="opt" role="option" data-i="${i}" aria-selected="false">${esc(v.name)} (${esc(v.lang)})</button>`).join('');
-  let i=voices.findIndex(v=>v.name===prefs.voice);if(i<0&&cur!==''&&voices[+cur])i=+cur;if(i<0)i=voices.findIndex(v=>/en[-_]US/i.test(v.lang));
-  setVoice(i>=0?i:(voices.length?0:''));
+  $('#ddm').innerHTML=voices.map((v,i)=>`<button type="button" class="opt" role="option" data-i="${i}" aria-selected="false">${v.k?esc(v.name):esc(v.name)+' ('+esc(v.lang)+')'}</button>`).join('');
+  let i=voices.findIndex(v=>v.name===prefs.voice);if(i<0&&cur!==''&&voices[+cur])i=+cur;if(i<0)i=0;
+  setVoice(i);
 }
-function say(text,end){
+function browserSay(text,end,v){
   if(!('speechSynthesis' in window)){toast('Speech is not supported in this browser');end&&end();return}
   const u=new SpeechSynthesisUtterance(text);
   const L=(active()?.data.lang||'en').toLowerCase();
-  if(L.startsWith('en')){const v=voices[+$('#voice').value];if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US'}
-  else u.lang=L==='bn'?'bn-BD':L;
+  if(L.startsWith('en')){
+    if(!v||v.k)v=voices.find(x=>!x.k&&/en[-_]US/i.test(x.lang))||voices.find(x=>!x.k);
+    if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US'
+  }else u.lang=L==='bn'?'bn-BD':L;
   u.rate=+$('#rate').value;
   if(end){u.onend=end;u.onerror=end}
   speechSynthesis.speak(u);
 }
-function stopSpeech(){reading=false;if('speechSynthesis' in window)speechSynthesis.cancel();setReadBtn()}
+function say(text,end){
+  const L=(active()?.data.lang||'en').toLowerCase();
+  const v=voices[+$('#voice').value];
+  if(L.startsWith('en')&&v&&v.k&&!hdFailed){
+    if(hdTTS){speakHD(text,v.k,end);return}
+    if(!hdLoading&&hd.phase==='idle'&&!hd.prompted){hd.prompted=true;hdOpen(true)}
+    cancelAudio();browserSay(text,end,v);   /* HD not ready yet: use the device voice for now */
+  }else{cancelAudio();browserSay(text,end,v)}
+}
+function stopSpeech(){reading=false;cancelAll();setReadBtn()}
 function setReadBtn(){const b=$('#readAll');b.innerHTML=reading?'<svg class="i f"><use href="#i-stop"/></svg><span>Stop reading</span>':'<svg class="i f"><use href="#i-play"/></svg><span>Read all sentences</span>';$$('.item.reading').forEach(e=>e.classList.remove('reading'))}
 function readAll(){
   const s=active();if(!s||!s.data.sentences.length){toast('No sentences to read');return}
   if(reading){stopSpeech();return}
   tab='sent';q='';$('#q').value='';syncTabs();renderStudy();
-  reading=true;setReadBtn();speechSynthesis.cancel();
+  reading=true;setReadBtn();cancelAll();
   const a=s.data.sentences;let i=0;
   (function next(){if(!reading||i>=a.length){reading=false;setReadBtn();return}
     const el=$(`[data-sid="${CSS.escape(String(a[i].id))}"]`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
@@ -470,7 +699,7 @@ document.addEventListener('click',async e=>{
   switch(act){
     case 'goimport':go('import');break;
     case 'goprompt':go('prompt');break;
-    case 'say':speechSynthesis.cancel();say(b.dataset.t);break;
+    case 'say':stopSpeech();say(b.dataset.t);break;
     case 'reveal':b.nextElementSibling.hidden=false;b.remove();break;
     case 'download':{const x=id?db.sheets.find(z=>z.id===id):s;if(!x){toast('Import a sheet first');break}const n=await askName(x.data.title,'Download');if(n)dl(fname(n)+'.html',sheetHTML(x.data),'text/html');break}
     case 'print':{if(!s){toast('Import a sheet first');break}const n=await askName(s.data.title,'Print');if(n)printSheet(s.data,fname(n));break}
@@ -497,7 +726,7 @@ function askName(def,label){return new Promise(res=>{
 const ddb=$('#ddb'),ddm=$('#ddm');
 const ddOpen=o=>{ddm.hidden=!o;ddb.setAttribute('aria-expanded',o)};
 ddb.onclick=()=>ddOpen(ddm.hidden);
-ddm.onclick=e=>{const o=e.target.closest('.opt');if(!o)return;setVoice(+o.dataset.i);prefs.voice=voices[+o.dataset.i].name;savePrefs();ddOpen(false);ddb.focus()};
+ddm.onclick=e=>{const o=e.target.closest('.opt');if(!o)return;setVoice(+o.dataset.i);prefs.voice=voices[+o.dataset.i].name;savePrefs();ddOpen(false);ddb.focus();if(voices[+o.dataset.i].k&&!hdTTS&&!hdLoading)hdOpen(true)};
 document.addEventListener('click',e=>{if(!e.target.closest('#dd'))ddOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ddOpen(false)});
 $('#testSw').onclick=function(){test=!test;this.setAttribute('aria-checked',test);renderStudy()};
@@ -505,11 +734,26 @@ $('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();renderStudy()};
 $('#rate').oninput=e=>{$('#rateV').textContent=(+e.target.value).toFixed(1)+'x';prefs.rate=e.target.value;savePrefs()};
 if(prefs.rate){$('#rate').value=prefs.rate;$('#rateV').textContent=(+prefs.rate).toFixed(1)+'x'}
 $('#readAll').onclick=readAll;
+$('#hdHide').onclick=()=>hdOpen(false);
+$('#hdClose').onclick=()=>hdOpen(false);
+$('#hdLater').onclick=()=>hdOpen(false);
+$('#hdGo').onclick=()=>{loadHD(false).catch(()=>{})};
+$('#hdRetry').onclick=()=>{hdFailed=false;loadHD().catch(()=>{})};
+$('#hdOvl').onclick=e=>{if(e.target.id==='hdOvl')hdOpen(false)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#hdOvl').hidden)hdOpen(false)});
+hdDetectCache();
+setTimeout(()=>{
+  if(hdTTS||hdLoading)return;
+  if(hd.cached){loadHD(true).catch(()=>{});return}
+  try{if(sessionStorage.getItem('hdAsked'))return;sessionStorage.setItem('hdAsked','1')}catch(e){}
+  hd.prompted=true;hdOpen(true);
+},1800);
+
 $('#pick').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result);r.onerror=()=>toast('Could not read the file');r.readAsText(f);e.target.value=''};
 $('#doImport').onclick=()=>{const v=$('#paste').value;if(!v.trim()){$('#msg').textContent='Paste JSON text first.';return}importText(v)};
 $('#ptxt1').textContent=PROMPT;$('#ptxt2').textContent=PROMPT2;
-if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+loadVoices();if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=loadVoices;
 const applyMeta=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()};
 applyMeta();
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
