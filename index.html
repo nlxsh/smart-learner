@@ -450,7 +450,8 @@ function renderSheets(){
 /* ---------- speech ---------- */
 /* HD voice: a small open-source neural voice (Kokoro) that runs inside the browser itself.
    Same sound on every browser/phone/PC. No API key, no server. Downloaded once (~90MB), then cached. */
-const KOKORO_URLS=['https://esm.sh/kokoro-js@1.2.1','https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js'];
+/* browser bundle (kokoro.web.js). esm.sh gives a Node build that fails with 'fs.readFile is not implemented' */
+const KOKORO_URLS=['https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js','https://unpkg.com/kokoro-js@1.2.1/dist/kokoro.web.js'];
 const KOKORO_MODEL='onnx-community/Kokoro-82M-v1.0-ONNX';
 const HD=[
   {k:'af_heart',name:'Heart · US female (HD)'},
