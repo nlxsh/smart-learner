@@ -516,29 +516,57 @@ function hdProgress(p){
   else if(p.status==='done'){const f=hd.files[p.file];if(f&&f.total)f.loaded=f.total}
   hd.evt=Date.now();hdSched();
 }
-/* Local-first model files: if the repo has a models/ folder, use it (fast, no huggingface needed). Otherwise fall back to huggingface.co. */
-let localHooked=false;
-function hookLocalModels(){
-  if(localHooked)return;localHooked=true;
-  const HF='https://huggingface.co/'+KOKORO_MODEL+'/resolve/';
-  const LOCAL=new URL('models/'+KOKORO_MODEL+'/',location.href).href;
-  const orig=window.fetch.bind(window);
-  window.fetch=async function(input,init){
+/* The voice engine runs in a Web Worker so the app never freezes while the model loads or speaks.
+   It also uses the models/ folder of this site first (fast), and falls back to huggingface.co. */
+function hdWorkerMain(){
+  let tts=null,LOCAL='',HFP='',q=Promise.resolve();
+  const orig=self.fetch.bind(self);
+  self.fetch=async function(input,init){
     const url=typeof input==='string'?input:(input&&input.url)||'';
-    if(url.startsWith(HF)){
-      const rel=url.slice(HF.length).replace(/^[^/]+\//,'');
-      try{
-        const r=await orig(LOCAL+rel);
-        if(r.ok&&!/text\/html/i.test(r.headers.get('content-type')||''))return r;
-      }catch(e){}
+    if(HFP&&url.startsWith(HFP)){
+      const rel=url.slice(HFP.length).replace(/^[^/]+\//,'');
+      try{const r=await orig(LOCAL+rel);if(r.ok&&!/text\/html/i.test(r.headers.get('content-type')||''))return r}catch(e){}
     }
     return orig(input,init);
   };
+  const wait=(ms,msg)=>new Promise((_,no)=>setTimeout(()=>no(new Error(msg)),ms));
+  async function init(m){
+    LOCAL=m.local;HFP='https://huggingface.co/'+m.model+'/resolve/';
+    let lib,last;
+    for(let i=0;i<m.urls.length;i++){
+      postMessage({t:'src',n:i+1});
+      try{lib=await Promise.race([import(m.urls[i]),wait(45000,'Voice engine took too long to load.')]);break}catch(e){last=e}
+    }
+    if(!lib)throw last||new Error('Could not load the voice engine.');
+    tts=await lib.KokoroTTS.from_pretrained(m.model,{dtype:'q8',device:'wasm',
+      progress_callback:p=>postMessage({t:'progress',p:{status:p.status,file:p.file,loaded:p.loaded,total:p.total}})});
+    postMessage({t:'ready'});
+  }
+  async function gen(m){
+    const r=await tts.generate(m.text,{voice:m.voice,speed:m.speed});
+    const a=new Float32Array(r.audio);
+    postMessage({t:'audio',id:m.id,data:a,sr:r.sampling_rate},[a.buffer]);
+  }
+  onmessage=e=>{
+    const m=e.data;
+    q=q.then(()=>m.t==='init'?init(m):gen(m)).catch(err=>postMessage({t:'error',id:m.id,msg:String((err&&err.message)||err)}));
+  };
+}
+let hdW=null,hdGid=0;const hdPend=new Map();
+function hdGen(text,voice,speed){
+  return new Promise((ok,no)=>{
+    if(!hdW){no(new Error('Voice engine is not running.'));return}
+    const id=++hdGid;hdPend.set(id,{ok,no});
+    hdW.postMessage({t:'gen',id,text,voice,speed});
+  });
+}
+function hdKill(){
+  if(hdW){try{hdW.terminate()}catch(e){}hdW=null}
+  hdPend.forEach(p=>p.no(new Error('Voice engine stopped.')));hdPend.clear();
 }
 function loadHD(quiet){
   if(hdTTS)return Promise.resolve(hdTTS);
   if(hdLoading)return hdLoading;
-  hookLocalModels();
   hd.quiet=!!quiet;hd.prompted=true;
   if(!quiet)wakeOn();
   hd.files={};hd.phase='engine';hd.n=0;hd.err='';hd.sp=0;hd.ll=0;hd.lt=performance.now();hd.pct=0;hdFailed=false;
@@ -547,24 +575,26 @@ function loadHD(quiet){
   hd.evt=Date.now();hd.src=0;
   let stallT;
   const stall=new Promise((_,no)=>{stallT=setInterval(()=>{
-    if((hd.phase==='download'||hd.phase==='voices'||hd.phase==='init')&&Date.now()-hd.evt>60000)no(new Error('No data for 60 seconds. The connection to the model server (huggingface.co) seems blocked or too slow.'))
+    if((hd.phase==='download'||hd.phase==='voices'||hd.phase==='init')&&Date.now()-hd.evt>60000)no(new Error('No data for 60 seconds. The connection to the model server seems blocked or too slow.'))
   },2000)});
-  const loadLib=async()=>{
-    let last;
-    for(const u of KOKORO_URLS){
-      hd.src++;hdRender();
-      try{return await tmo(import(u),45000,'Voice engine took too long to load.')}catch(e){last=e}
-    }
-    throw last||new Error('Could not load the voice engine.');
-  };
-  const run=(async()=>{
-    const m=await loadLib();
-    hd.evt=Date.now();
-    const t=await m.KokoroTTS.from_pretrained(KOKORO_MODEL,{dtype:'q8',device:'wasm',progress_callback:hdProgress});
+  const run=new Promise((ok,no)=>{
+    const code='('+hdWorkerMain.toString()+')()';
+    hdW=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})),{type:'module'});
+    hdW.onerror=e=>no(new Error((e&&e.message)||'Voice worker failed to start.'));
+    hdW.onmessage=e=>{
+      const m=e.data;
+      if(m.t==='src'){hd.src=m.n;hd.evt=Date.now();hdSched()}
+      else if(m.t==='progress')hdProgress(m.p);
+      else if(m.t==='ready')ok();
+      else if(m.t==='audio'){const p=hdPend.get(m.id);if(p){hdPend.delete(m.id);p.ok({data:m.data,sr:m.sr})}}
+      else if(m.t==='error'){const p=m.id&&hdPend.get(m.id);if(p){hdPend.delete(m.id);p.no(new Error(m.msg))}else no(new Error(m.msg))}
+    };
+    hdW.postMessage({t:'init',model:KOKORO_MODEL,urls:KOKORO_URLS,local:new URL('models/'+KOKORO_MODEL+'/',location.href).href});
+  }).then(async()=>{
     hd.phase='voices';
-    for(const v of HD){hd.n++;hd.evt=Date.now();hdRender();await t.generate('Hi.',{voice:v.k})}   /* also caches every voice file for offline use */
-    return t;
-  })();
+    for(const v of HD){hd.n++;hd.evt=Date.now();hdRender();await hdGen('Hi.',v.k,1)}   /* also caches every voice file for offline use */
+    return hdW;
+  });
   hdLoading=Promise.race([run,stall]).then(t=>{
     clearInterval(stallT);
     hdTTS=t;hd.phase='done';hd.cached=true;hdRender();
@@ -573,7 +603,7 @@ function loadHD(quiet){
     toast('HD voice ready');return t
   }).catch(e=>{
     clearInterval(stallT);
-    wakeOff();
+    wakeOff();hdKill();
     hdFailed=true;hdLoading=null;hd.phase='error';
     hd.err=((e&&e.message)||e)+' Tap Retry to try again.';
     if(!hd.quiet)hdOpen(true);hdRender();throw e
@@ -595,9 +625,8 @@ function cancelAll(){cancelAudio();if('speechSynthesis' in window)speechSynthesi
 async function hdAudio(text,voice,speed){
   const key=voice+'|'+speed+'|'+text;
   if(hdCache.has(key))return hdCache.get(key);
-  const tts=await loadHD();
-  const r=await tts.generate(text,{voice,speed});
-  const o={data:r.audio,sr:r.sampling_rate};
+  await loadHD();
+  const o=await hdGen(text,voice,speed);
   hdCache.set(key,o);if(hdCache.size>60)hdCache.delete(hdCache.keys().next().value);
   return o;
 }
